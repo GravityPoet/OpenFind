@@ -78,7 +78,10 @@ struct FileThumbnail: View {
                 guard hit.kind != "dir" else { return }
                 // Cells flung past during fast scrolling disappear before this
                 // settles, so they never start a Quick Look render.
-                try? await Task.sleep(for: .milliseconds(90))
+                // Keep Quick Look work out of the first part of a fast fling;
+                // visible cells that remain after the debounce still receive
+                // their thumbnails once scrolling settles.
+                try? await Task.sleep(for: .milliseconds(150))
                 guard !Task.isCancelled else { return }
                 let unavailableCloudFile = await Task.detached(priority: .utility) {
                     let values = try? hit.url.resourceValues(forKeys: [
