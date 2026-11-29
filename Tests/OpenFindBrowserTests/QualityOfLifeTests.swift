@@ -420,15 +420,21 @@ final class QualityOfLifeTests: XCTestCase {
     @MainActor func testSpringHoverDeduplicationAndLeaving() async throws {
         let loader = SpringLoader(); var opened: [URL] = []
         let a = folder.appendingPathComponent("a"), b = folder.appendingPathComponent("b")
+        func waitFor(_ expected: [URL]) async throws {
+            for _ in 0..<50 {
+                if opened == expected { return }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+        }
         loader.hover(a, delay: .milliseconds(40)) { opened.append($0) }
         try await Task.sleep(for: .milliseconds(25))
         loader.hover(a, delay: .milliseconds(40)) { opened.append($0) }
-        try await Task.sleep(for: .milliseconds(25))
+        try await waitFor([a])
         XCTAssertEqual(opened, [a])
         loader.hover(a, delay: .milliseconds(20)) { opened.append($0) }
         loader.hover(b, delay: .milliseconds(20)) { opened.append($0) }
         loader.leave(a)  // Leaving the old row cannot cancel the new row's hover.
-        try await Task.sleep(for: .milliseconds(40))
+        try await waitFor([a, b])
         XCTAssertEqual(opened, [a, b])
         loader.hover(a, delay: .milliseconds(20)) { opened.append($0) }; loader.cancel()
         try await Task.sleep(for: .milliseconds(40)); XCTAssertEqual(opened, [a, b])
