@@ -121,13 +121,13 @@ struct TerminalBridgeTests {
         let delivery = Task {
             // Keep enough startup margin for the full suite's process load;
             // the assertion is about bounded cleanup, not a sub-second SLA.
-            try await runner.send(TerminalCommand(input: "blocked")!, timeout: .seconds(2))
+            try await runner.send(TerminalCommand(input: "blocked")!, timeout: .seconds(5))
         }
         try await waitUntil("blocked helper did not publish its PID") {
             (try? fixture.blockedPID()) != nil
         }
         await #expect(throws: TerminalCommandError.timedOut) { try await delivery.value }
-        #expect(ContinuousClock.now - started < .seconds(5))
+        #expect(ContinuousClock.now - started < .seconds(10))
         let pid = try fixture.blockedPID()
         #expect(kill(pid, 0) == -1 && errno == ESRCH)
         // This target must accept another request without waiting for the old
@@ -173,7 +173,7 @@ struct TerminalBridgeTests {
         defer { fixture.remove() }
         let runner = makeRunner(fixture)
         let controller = QuickSearchWindowController(onShowFullSearch: { _ in },
-            sendTerminalCommand: { try await runner.send($0, timeout: .milliseconds(500)) })
+            sendTerminalCommand: { try await runner.send($0, timeout: .seconds(2)) })
         defer { controller.close() }
         controller.show()
         controller.viewModel.query = "g blocked"

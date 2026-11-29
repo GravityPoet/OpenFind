@@ -7144,6 +7144,11 @@ enum SearchIndexPersistence {
             offset += lenInt
             return String(bytes: stringBytes, encoding: .utf8)
         }
+
+        mutating func skipString() -> Bool {
+            guard let len = readUInt16() else { return false }
+            return skip(Int(len))
+        }
     }
 
     static func load(signature: SearchIndexSignature, from url: URL? = nil) -> SearchIndex? {
@@ -7723,6 +7728,75 @@ enum SearchIndexPersistence {
         guard !nodeByteCountOverflow, reader.skip(encodedNodesBytes) else { return nil }
 
         guard let poolCount = reader.readUInt32() else { return nil }
+
+        // A valid node sidecar already owns the complete string pool and is
+        // the representation used by mapped snapshots. Do not decode millions
+        // of node names into a temporary `[String]` merely to recover the few
+        // strings needed for the signature and unresolved-path metadata. The
+        // old path remains below for raw snapshots without a validated sidecar.
+        if let mappedNodes, mappedNodes.nodeCount == Int(nodesCount) {
+            let requiredIndices = Set(scopeIndices + authorizedScopeIndices + unresolvedPathIndices)
+            var requiredStrings: [UInt32: String] = [:]
+            requiredStrings.reserveCapacity(requiredIndices.count)
+            for poolIndex in 0..<Int(poolCount) {
+                let index = UInt32(poolIndex)
+                if requiredIndices.contains(index) {
+                    guard let value = reader.readString() else { return nil }
+                    requiredStrings[index] = value
+                } else {
+                    guard reader.skipString() else { return nil }
+                }
+            }
+
+            func values(for indices: [UInt32]) -> [String]? {
+                indices.compactMap { requiredStrings[$0] }.count == indices.count
+                    ? indices.compactMap { requiredStrings[$0] }
+                    : nil
+            }
+            guard let scopes = values(for: scopeIndices),
+                  let authorizedScopePaths = values(for: authorizedScopeIndices),
+                  let unresolvedPaths = values(for: unresolvedPathIndices) else {
+                return nil
+            }
+
+            let loadedSignature = SearchIndexSignature(
+                scopes: scopes.map { URL(fileURLWithPath: $0) },
+                deepIndex: deepIndexByte == 1,
+                hasFullDiskAccess: fullDiskAccessByte == 1,
+                authorizedScopePaths: authorizedScopePaths
+            )
+            guard loadedSignature == expectedSignature else { return nil }
+            let canonicalUnresolvedPaths = SearchIndexBuilder.collapseEventPaths(
+                unresolvedPaths,
+                signature: loadedSignature
+            )
+            guard canonicalUnresolvedPaths.sorted() == unresolvedPaths.sorted() else { return nil }
+
+            let nodeStore = IndexedFileNodeStore(mapped: mappedNodes)
+            let persistedNameIndex = SearchNameIndex.loadMapped(
+                nodes: nodeStore,
+                baseDigest: baseDigest,
+                from: nameIndexURL(for: baseURL)
+            )
+            return SearchIndex(
+                signature: loadedSignature,
+                nodes: nodeStore,
+                lastEventID: encodedLastEventID == 0 ? nil : encodedLastEventID,
+                unresolvedPaths: canonicalUnresolvedPaths,
+                deferNameIndexBuild: true,
+                initialNameIndex: persistedNameIndex,
+                persistBuiltNameIndex: { nameIndex in
+                    SearchIndexPersistence.persistBuiltNameIndex(
+                        nameIndex,
+                        nodes: nodeStore,
+                        baseDigest: baseDigest,
+                        baseURL: baseURL
+                    )
+                },
+                basePathsAreCanonicalUnique: true
+            )
+        }
+
         var stringPool: [String] = []
         stringPool.reserveCapacity(Int(poolCount))
         for _ in 0..<poolCount {

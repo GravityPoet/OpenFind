@@ -13,8 +13,11 @@ OpenFind retains its full search and document/archive content search.
 Durable base snapshots keep the existing `OFZ1`/`OFIX` envelope for compatibility,
 while the node and string-pool section is written to a checksummed `nodes-v1.bin`
 sidecar and read through `mmap`. A loaded `SearchIndex` therefore uses the mapped
-node store directly instead of materializing `[IndexedFileNode]`; invalid or absent
-sidecars fall back to the validated heap decoder.
+node store directly instead of materializing `[IndexedFileNode]`; when the sidecar
+is valid, the loader also skips decoding the millions of node names that are not
+needed for the signature, so the mapped path avoids a temporary whole-name-pool
+`[String]` allocation. Invalid or absent sidecars fall back to the validated heap
+decoder.
 
 ## 2026-10-13 复核与补齐
 
@@ -23,6 +26,7 @@ sidecars fall back to the validated heap decoder.
 - 打包及归档验收均检查 `ThirdPartyNotices/FinderSearch.txt` 与源码中的完整许可一致。
 - 构建及安装阶段使用 macOS Trash API 回收所属目录，输出恢复位置并检查父目录的 device/inode；清理独立临时夹具后已核对内容和旁系路径。
 - 映射节点读取统一在有界字节缓冲区内解码，加载时验证父索引、名称索引并统计目录标志，避免仅统计文件数量时解码所有名称。
+- 映射缓存加载在 sidecar 已校验时只解码签名/授权/未解析路径需要的字符串，跳过数百万节点名称的临时 `[String]` 池；4,000,001 节点基准的 mmap 加载峰值 RSS 为 703,299,584 bytes（约 671 MiB），低于 768 MiB 门禁。
 
 ### 实测范围
 

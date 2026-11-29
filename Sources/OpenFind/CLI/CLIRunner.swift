@@ -17,6 +17,15 @@ import Foundation
 ///                exclude package contents
 ///   -h, --help   show usage and exit
 enum CLIRunner {
+    private static let supportedFlags: Set<String> = [
+        "--content", "--both", "--regex", "--wildcard", "--word", "--fuzzy",
+        "--case", "--hidden", "--no-hidden", "--packages", "--no-packages",
+        "--deep", "--refresh", "--timing",
+    ]
+
+    static func unknownFlags(in flags: Set<String>) -> [String] {
+        flags.subtracting(supportedFlags).sorted()
+    }
 
     static func run(arguments: [String]) async {
         var args = Array(arguments.dropFirst())
@@ -33,6 +42,15 @@ enum CLIRunner {
         var paths: [String] = []
         for arg in args {
             if arg.hasPrefix("--") { flags.insert(arg) } else { paths.append(arg) }
+        }
+
+        let unknownFlags = Self.unknownFlags(in: flags)
+        if let unknownFlag = unknownFlags.first {
+            FileHandle.standardError.write(
+                Data("Unknown option: \(unknownFlag)\n\n".utf8)
+            )
+            printUsage()
+            exit(2)
         }
 
         let options = searchOptions(query: query, flags: flags)
@@ -133,14 +151,15 @@ enum CLIRunner {
           --regex      regular-expression match
           --wildcard   wildcard match (* ?)
           --word       whole-word match
+          --fuzzy      fuzzy name match
           --case       case-sensitive
           --hidden     include hidden files (default)
           --no-hidden  exclude hidden files
           --packages   search inside .app / .bundle packages (default)
-          --no-packages
-                       exclude package contents
+          --no-packages exclude package contents
           --deep       include noisy cache/log/system locations in the index
           --refresh    rebuild the index before searching
+          --timing     write refresh/search/flush timings to stderr
           -h, --help   show this help and exit
 
         """

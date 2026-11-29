@@ -551,26 +551,38 @@ struct FileJournal { let name: String; let operations: [FileMutation] }
         watchGeneration += 1; let token = watchGeneration
         watchTask?.cancel(); watchRefresh?.cancel(); watcher?.cancel(); watcher = nil
         let folder = location
-        watchTask = Task {
+        watchTask = Task { [weak self] in
             let fd = await Task.detached(priority: .utility) { Darwin.open(folder.path, O_EVTONLY) }
                 .value
             guard fd >= 0 else { return }
-            guard !Task.isCancelled, watchGeneration == token else { Darwin.close(fd); return }
-            let source = DispatchSource.makeFileSystemObjectSource(
-                fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
-            source.setEventHandler { [weak self] in
-                guard let self, self.watchGeneration == token, self.route == folder.path else {
-                    return
-                }
-                self.watchRefresh?.cancel()
-                self.watchRefresh = Task { @MainActor [weak self] in
-                    try? await Task.sleep(for: .milliseconds(150))
-                    guard !Task.isCancelled, let self else { return }
-                    if !self.isSearch && !self.busy { self.schedule() }
-                }
-            }
-            source.setCancelHandler { Darwin.close(fd) }; source.resume(); watcher = source
+            guard !Task.isCancelled, let self else { Darwin.close(fd); return }
+            self.installWatcher(
+                fileDescriptor: fd,
+                folder: folder,
+                token: token
+            )
         }
+    }
+
+    private func installWatcher(fileDescriptor fd: Int32, folder: URL, token: Int) {
+        guard watchGeneration == token, route == folder.path else {
+            Darwin.close(fd)
+            return
+        }
+        let source = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: fd, eventMask: [.write, .rename, .delete], queue: .main)
+        source.setEventHandler { [weak self] in
+            guard let self, self.watchGeneration == token, self.route == folder.path else {
+                return
+            }
+            self.watchRefresh?.cancel()
+            self.watchRefresh = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(150))
+                guard !Task.isCancelled, let self else { return }
+                if !self.isSearch && !self.busy { self.schedule() }
+            }
+        }
+        source.setCancelHandler { Darwin.close(fd) }; source.resume(); watcher = source
     }
     func monitor() async {
         guard !statusStarted else { return }; statusStarted = true

@@ -28,4 +28,10 @@ struct CLIRunnerTests {
             flags: ["--packages", "--no-packages"]
         ).includePackages)
     }
+
+    @Test func unknownLongFlagsAreRejectedWithoutChangingSupportedOptions() {
+        #expect(CLIRunner.unknownFlags(in: ["--refresh", "--timing"]).isEmpty)
+        #expect(CLIRunner.unknownFlags(in: ["--refresh", "--typo"]) == ["--typo"])
+        #expect(CLIRunner.unknownFlags(in: ["--zeta", "--alpha"]) == ["--alpha", "--zeta"])
+    }
 }
