@@ -25,7 +25,7 @@ fi
 INSTALL_APP="/Applications/$APP_NAME"
 BUNDLE_ID="com.openfind.app"
 EXECUTABLE_NAME="OpenFind"
-ARCHS="${ARCHS:-arm64 x86_64}"
+ARCHS="${ARCHS:-arm64}"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 PROCESS_PATTERN='^/Applications/OpenFind\.app/Contents/MacOS/OpenFind( |$)'
 TEMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/openfind-install.XXXXXX")"
@@ -178,6 +178,16 @@ codesign --verify --deep --strict "$SOURCE_APP"
 for arch in $ARCHS; do
     lipo "$SOURCE_APP/Contents/MacOS/$EXECUTABLE_NAME" -verify_arch "$arch"
 done
+if [ "$ARCHS" = "arm64" ]; then
+    while IFS= read -r -d '' macho; do
+        if file "$macho" | grep -Fq 'Mach-O'; then
+            if [ "$(lipo -archs "$macho")" != "arm64" ]; then
+                echo "Error: arm64-only archive contains a non-arm64 binary: $macho" >&2
+                exit 1
+            fi
+        fi
+    done < <(find "$SOURCE_APP" -type f -print0)
+fi
 
 if [ -d "$INSTALL_APP" ]; then
     HAD_PREVIOUS=1

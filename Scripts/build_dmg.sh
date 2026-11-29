@@ -37,9 +37,19 @@ APP="$STAGE/OpenFind.app"
 test -d "$APP"
 test "$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")" = "com.openfind.app"
 codesign --verify --deep --strict "$APP"
-for arch in ${ARCHS:-arm64 x86_64}; do
+for arch in ${ARCHS:-arm64}; do
     lipo "$APP/Contents/MacOS/OpenFind" -verify_arch "$arch"
 done
+if [ "${ARCHS:-arm64}" = "arm64" ]; then
+    while IFS= read -r -d '' macho; do
+        if file "$macho" | grep -Fq 'Mach-O'; then
+            if [ "$(lipo -archs "$macho")" != "arm64" ]; then
+                echo "Error: arm64-only DMG source contains a non-arm64 binary: $macho" >&2
+                exit 1
+            fi
+        fi
+    done < <(find "$APP" -type f -print0)
+fi
 VERSION="$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")"
 ln -s /Applications "$STAGE/Applications"
 hdiutil create -volname "OpenFind $VERSION" -srcfolder "$STAGE" -ov \

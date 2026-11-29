@@ -42,13 +42,17 @@ jobs:
           # higher than those repair builds while preserving monotonic patch
           # ordering for later releases.
           BUILD_NUMBER=$((MAJOR * 1000000 + MINOR * 1000 + PATCH + 5))
-          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
-          echo "RELEASE_SHA=$CHECKOUT_SHA" >> "$GITHUB_ENV"
+          {
+            echo "APP_VERSION=$VERSION"
+            echo "BUILD_NUMBER=$BUILD_NUMBER"
+            echo "RELEASE_SHA=$CHECKOUT_SHA"
+          } >> "$GITHUB_ENV"
           RELEASE_NOTES_PATH="docs/releases/v${VERSION}.md"
           test -s "$RELEASE_NOTES_PATH"
-          echo "RELEASE_NOTES_PATH=$RELEASE_NOTES_PATH" >> "$GITHUB_ENV"
-          echo "DOWNLOAD_PREFIX=https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/" >> "$GITHUB_ENV"
+          {
+            echo "RELEASE_NOTES_PATH=$RELEASE_NOTES_PATH"
+            echo "DOWNLOAD_PREFIX=https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/"
+          } >> "$GITHUB_ENV"
 
       - name: Run tests at the macOS 14 deployment target
         run: MACOSX_DEPLOYMENT_TARGET=14.0 bash Scripts/test.sh
@@ -130,8 +134,9 @@ jobs:
           echo "SIGN_IDENTITY=$EXPECTED_SIGNING_CERT_SHA1" >> "$GITHUB_ENV"
           echo "EXPECTED_SIGNING_CERT_SHA1=$EXPECTED_SIGNING_CERT_SHA1" >> "$GITHUB_ENV"
 
-      - name: Build and verify pinned self-signed Universal app
+      - name: Build and verify pinned self-signed arm64 app
         run: |
+          ARCHS=arm64 \
           APP_VERSION="$APP_VERSION" \
           BUILD_NUMBER="$BUILD_NUMBER" \
           bash Scripts/build_customer_app.sh
@@ -165,11 +170,32 @@ jobs:
               --delta-compression lzfse \
               --embed-release-notes \
               "$APPCAST_DIR"
-          test -s "$APPCAST_DIR/appcast.xml"
-          xmllint --noout "$APPCAST_DIR/appcast.xml"
-          cp "$APPCAST_DIR/appcast.xml" dist/appcast.xml
-          APPCAST_SHA256="$(shasum -a 256 dist/appcast.xml | awk '{print $1}')"
-          printf '%s  appcast.xml\n' "$APPCAST_SHA256" > dist/appcast.xml.sha256
+           test -s "$APPCAST_DIR/appcast.xml"
+           xmllint --noout "$APPCAST_DIR/appcast.xml"
+           grep -Fq "<sparkle:version>$BUILD_NUMBER</sparkle:version>" "$APPCAST_DIR/appcast.xml"
+           grep -Fq "<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>" "$APPCAST_DIR/appcast.xml"
+           grep -Fq "$DOWNLOAD_PREFIX" "$APPCAST_DIR/appcast.xml"
+           cp "$APPCAST_DIR/appcast.xml" dist/appcast.xml
+           APPCAST_SHA256="$(shasum -a 256 dist/appcast.xml | awk '{print $1}')"
+           printf '%s  appcast.xml\n' "$APPCAST_SHA256" > dist/appcast.xml.sha256
+
+      - name: Verify release asset allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=(
+            OpenFind.zip
+            OpenFind.zip.sha256
+            OpenFind.dmg
+            OpenFind.dmg.sha256
+            appcast.xml
+            appcast.xml.sha256
+          )
+          expected_file="$RUNNER_TEMP/openfind-expected-assets.txt"
+          actual_file="$RUNNER_TEMP/openfind-actual-assets.txt"
+          printf '%s\n' "${expected[@]}" | sort > "$expected_file"
+          find dist -maxdepth 1 -type f -exec basename {} \; | sort > "$actual_file"
+          cmp -s "$expected_file" "$actual_file"
 
       - name: Publish GitHub Release
         env:

@@ -11,8 +11,8 @@
 
 OpenFind frees you from multi-app lag: **Zero-latency search inside ZIPs and PDFs**, **Instant text extraction from screenshot clipboards with AES encryption**, **Keep servers and builds running with lid closed**, and **Check external-disk status on demand with one-time wake**.
 
-[**🚀 Download OpenFind v1.1.7 (macOS Universal)**](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.7) ·
-[v1.1.7 Release Notes](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.7)
+[**🚀 Download OpenFind v1.1.8 (macOS ARM64)**](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8) ·
+[v1.1.8 Release Notes](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8)
 
 ![OpenFind first-run guide showing five capabilities and their shortcuts](docs/assets/openfind-welcome-en.png)
 
@@ -96,7 +96,7 @@ OpenFind combines all 5 essential power-tools into a single, unified, privacy-fi
 
 ## ⚡ Quick Start (60 Seconds)
 
-> **Prerequisites**: macOS 14.0+ (Sonoma or later) · Apple Silicon or Intel Mac · Swift 6.0 / Xcode 16+ (for source build)
+> **Prerequisites**: macOS 14.0+ (Sonoma or later) · Apple silicon Mac · Swift 6.0 / Xcode 16+ (for source build)
 
 ### Run CLI Mode
 ```bash
@@ -202,7 +202,7 @@ OpenFind is built using **Swift 6 & SwiftUI** with strict privacy guarantees:
 
 ## 📦 Packaging & Code Signing
 
-The official v1.1.7 customer artifact is a universal (`arm64` + `x86_64`) build
+The official v1.1.8 customer artifact is a native ARM64 (`arm64`) build
 signed by OpenFind's pinned customer certificate. It is not Apple-notarized;
 the one-time first-launch override above is expected.
 

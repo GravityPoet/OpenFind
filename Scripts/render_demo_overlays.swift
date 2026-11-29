@@ -116,7 +116,7 @@ private func makeTitleCard(outro: Bool) -> NSImage {
         drawIcon(size: outro ? 154 : 184, y: outro ? 660 : 668)
 
         drawText(
-            outro ? "OpenFind v1.1.4" : "OpenFind",
+            outro ? "OpenFind v1.1.8" : "OpenFind",
             in: NSRect(x: 240, y: 516, width: 1440, height: 104),
             font: .systemFont(ofSize: outro ? 66 : 78, weight: .semibold),
             color: .white
@@ -138,7 +138,7 @@ private func makeTitleCard(outro: Bool) -> NSImage {
 
         drawText(
             outro
-                ? "macOS Universal · Apple silicon + Intel"
+                ? "macOS ARM64 · Apple silicon"
                 : "搜索 · 保持唤醒 · 硬盘防休眠 · 键盘清洁 · 统一设置",
             in: NSRect(x: 280, y: 334, width: 1360, height: 48),
             font: .systemFont(ofSize: 25, weight: .regular),

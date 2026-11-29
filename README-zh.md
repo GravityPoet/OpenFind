@@ -11,8 +11,8 @@
 
 OpenFind 让你不再被多工具卡顿折磨：**零延迟穿透代码与 ZIP 包**、**复制截图瞬间提取文字且全加密防护**、**合上 MacBook 屏幕编译与下载绝不断开**、**按需查看外接磁盘状态并单次唤醒**。
 
-[**🚀 立即下载 OpenFind v1.1.7 (macOS Universal)**](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.7) ·
-[查看 v1.1.7 发布说明](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.7)
+[**🚀 立即下载 OpenFind v1.1.8 (macOS ARM64)**](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8) ·
+[查看 v1.1.8 发布说明](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8)
 
 ![OpenFind 首次引导：五项能力及其快捷键](docs/assets/openfind-welcome.png)
 
@@ -96,7 +96,7 @@ OpenFind 将这 5 大刚需工具集成为一个统一、隐私优先的 macOS �
 
 ## ⚡ 极简上手 (60 秒)
 
-> **前置要求**：macOS 14.0+ (Sonoma 或更高版本) · 支持 Apple 芯片和 Intel Mac · 源码构建需 Swift 6.0 / Xcode 16+
+> **前置要求**：macOS 14.0+ (Sonoma 或更高版本) · Apple 芯片 Mac · 源码构建需 Swift 6.0 / Xcode 16+
 
 ### 运行 CLI 命令行模式
 ```bash
@@ -199,7 +199,7 @@ OpenFind 使用 **Swift 6 & SwiftUI** 构建，严格遵循隐私第一原则：
 
 ## 📦 打包与签名
 
-官方 v1.1.7 客户包同时支持 `arm64` 与 `x86_64`，并使用 OpenFind 固定客户
+官方 v1.1.8 客户包为原生 `arm64`，并使用 OpenFind 固定客户
 证书签名。该版本尚未经过 Apple 公证，首次启动按上方说明放行属于预期流程。
 
 ```bash

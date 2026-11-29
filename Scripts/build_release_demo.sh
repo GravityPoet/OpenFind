@@ -78,7 +78,7 @@ ffmpeg -hide_banner -loglevel warning -y \
   -loop 1 -framerate 30 -t 4 -i "$OVERLAY_DIR/outro.png" \
   -filter_complex "
     [0:v]scale=1920:1080,setsar=1,
-      zoompan=z='1+0.035*on/119':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=30,
+      zoompan=z='1+0.12*on/119':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=30,
       trim=duration=4,setpts=PTS-STARTPTS,format=yuv420p,
       fade=t=in:st=0:d=0.25,fade=t=out:st=3.75:d=0.25[s0];
 
@@ -132,7 +132,7 @@ ffmpeg -hide_banner -loglevel warning -y \
 
     [13:v]scale=1920:1080:force_original_aspect_ratio=increase,
       crop=1920:1080,setsar=1,
-      zoompan=z='1+0.035*on/119':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=30,
+       zoompan=z='1+0.12*on/119':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=30,
       trim=duration=4,setpts=PTS-STARTPTS[overview];
     [14:v]scale=1920:1080,setsar=1,format=rgba,setpts=PTS-STARTPTS[overview_caption];
     [overview][overview_caption]overlay=shortest=1:format=auto,format=yuv420p,

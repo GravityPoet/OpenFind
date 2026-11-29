@@ -9,7 +9,7 @@ fi
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
-ARCHS="${ARCHS:-arm64 x86_64}"
+ARCHS="${ARCHS:-arm64}"
 SIGN_IDENTITY="${SIGN_IDENTITY:-}"
 SIGN_TIMESTAMP="${SIGN_TIMESTAMP:-0}"
 DISTRIBUTION="${DISTRIBUTION:-direct}"
@@ -23,8 +23,8 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 NOTARY_KEYCHAIN="${NOTARY_KEYCHAIN:-}"
 STORE_NOTARY_CREDENTIALS="${STORE_NOTARY_CREDENTIALS:-0}"
 MINIMUM_MACOS_VERSION="${MINIMUM_MACOS_VERSION:-14.0}"
-APP_VERSION="${APP_VERSION:-1.1.7}"
-BUILD_NUMBER="${BUILD_NUMBER:-1001012}"
+APP_VERSION="${APP_VERSION:-1.1.8}"
+BUILD_NUMBER="${BUILD_NUMBER:-1001013}"
 SPARKLE_FEED_URL="${SPARKLE_FEED_URL:-}"
 SPARKLE_PUBLIC_KEY="${SPARKLE_PUBLIC_KEY:-}"
 EXPECTED_SIGNING_CERT_SHA1="${EXPECTED_SIGNING_CERT_SHA1:-}"
@@ -158,7 +158,7 @@ for arch in $ARCHS; do
 done
 
 if [ "${#BINARIES[@]}" -gt 1 ]; then
-    echo "Creating universal executable..."
+    echo "Combining architecture slices..."
     lipo -create "${BINARIES[@]}" -output "$MACOS_DIR/OpenFind"
 else
     cp "${BINARIES[0]}" "$MACOS_DIR/OpenFind"
@@ -184,6 +184,19 @@ if [ -z "$SPARKLE_FRAMEWORK" ]; then
 fi
 echo "Embedding Sparkle.framework..."
 ditto "$SPARKLE_FRAMEWORK" "$FRAMEWORKS_DIR/Sparkle.framework"
+
+if [ "$ARCHS" = "arm64" ]; then
+    echo "Thinning embedded Sparkle binaries to arm64..."
+    while IFS= read -r -d '' macho; do
+        if file "$macho" | grep -Fq 'Mach-O'; then
+            macho_archs="$(lipo -archs "$macho")"
+            if [ "$macho_archs" != "arm64" ]; then
+                lipo -thin arm64 "$macho" -output "$macho.arm64"
+                mv "$macho.arm64" "$macho"
+            fi
+        fi
+    done < <(find "$FRAMEWORKS_DIR/Sparkle.framework" -type f -print0)
+fi
 
 mv "$BUILD_TMP/OpenFind.icns" "$RESOURCES_DIR/"
 echo "APPL????" > "$CONTENTS_DIR/PkgInfo"
@@ -353,6 +366,16 @@ fi
 for arch in $ARCHS; do
     lipo "$MACOS_DIR/OpenFind" -verify_arch "$arch"
 done
+if [ "$ARCHS" = "arm64" ]; then
+    while IFS= read -r -d '' macho; do
+        if file "$macho" | grep -Fq 'Mach-O'; then
+            if [ "$(lipo -archs "$macho")" != "arm64" ]; then
+                echo "Error: arm64-only build contains a non-arm64 binary: $macho" >&2
+                exit 1
+            fi
+        fi
+    done < <(find "$APP_DIR" -type f -print0)
+fi
 
 echo "Running packaged executable smoke test..."
 BRIDGE_REPLY="$(printf '%s' '{}' | "$MACOS_DIR/OpenFind" --terminal-bridge)"
@@ -411,6 +434,16 @@ fi
 for arch in $ARCHS; do
     lipo "$VERIFY_APP/Contents/MacOS/OpenFind" -verify_arch "$arch"
 done
+if [ "$ARCHS" = "arm64" ]; then
+    while IFS= read -r -d '' macho; do
+        if file "$macho" | grep -Fq 'Mach-O'; then
+            if [ "$(lipo -archs "$macho")" != "arm64" ]; then
+                echo "Error: archived arm64-only build contains a non-arm64 binary: $macho" >&2
+                exit 1
+            fi
+        fi
+    done < <(find "$VERIFY_APP" -type f -print0)
+fi
 
 mv -f "$ARCHIVE_TMP" "$ARCHIVE_PATH"
 unzip -tq "$ARCHIVE_PATH" >/dev/null

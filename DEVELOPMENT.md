@@ -15,7 +15,7 @@ generous whitespace, restrained color, native controls.
 2. **Accurate** — include hidden files, normal user-file locations, and mounted volumes by default; name search means file names; path search is explicit with `/` or `path:`.
 3. **Native** — feels like an Apple app: keyboard-first, Quick Look, dark mode.
 4. **Trustworthy** — no network, security-scoped folders, transparent about permissions.
-5. **Shippable** — universal app bundle, signing/notarization path, CI, tests, accessibility.
+5. **Shippable** — native Apple silicon app bundle, signing/notarization path, CI, tests, accessibility.
 
 ---
 
@@ -87,7 +87,7 @@ Status: ✅ done · 🚧 in progress · ⬜ planned
 
 ### Phase 5 — Distribution Readiness
 - ✅ Direct and sandbox entitlement profiles
-- ✅ Universal app bundle build script
+- ✅ Native arm64 app bundle build script
 - ✅ ZIP and drag-and-drop DMG build output, single customer signing identity, atomic local install without persistent duplicate backups, and product-App uniqueness checks
 - ✅ Developer ID signing and notarization automation path
 - ✅ CI for tests, app bundle, and benchmark smoke test
@@ -113,7 +113,7 @@ Newest first. Each entry: what changed, why, how verified.
 - Whole-Mac indexing includes hidden files, user-file locations, and mounted volumes by default while filtering caches, logs, `/private/var`, and other noisy locations unless Deep Index is enabled.
 - Plain name search now matches file names only. Path search is explicit through `/` path syntax or `path:` / folder-scope filters.
 - Added indexing/permission readiness states so the UI does not show a definitive no-results screen while the local index is still building.
-- Added direct and sandbox entitlement profiles, universal build/sign/notarization automation, GitHub Actions CI, benchmark smoke script, and index scale regression coverage.
+- Added direct and sandbox entitlement profiles, native arm64 build/sign/notarization automation, GitHub Actions CI, benchmark smoke script, and index scale regression coverage.
 
 ### 2026-07-01 — Independent review, deadlock fix & hardening
 - Audited the modularization refactor against reality (not the report): clean build, single-definition types, sub-200-line files, CLI accuracy (grep cross-check), and localization were each verified independently.

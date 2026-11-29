@@ -10,7 +10,7 @@ compatibility entry point and must not contain an independent procedure.
 - Public version format: semantic tags such as `v1.1.3`
 - Product version source: the tag without the leading `v`
 - Build number: for releases after the v1.1.4 repair builds, `major * 1_000_000 + minor * 1_000 + patch + 5`; v1.1.5 therefore uses `1001010` and remains higher than local repair build `1001009`
-- Supported platform: macOS 14 or later, Apple silicon and Intel
+- Supported platform: macOS 14 or later on Apple silicon (`arm64`) only
 - Bundle identifier: `com.openfind.app`
 - Distribution: GitHub Release with Sparkle appcast
 - Signing identity: `OpenFind Customer Code Signing`
@@ -79,10 +79,10 @@ Run every command from the repository root.
    NODES=250000 bash Scripts/benchmark_name_index.sh
    ```
 
-3. Build the exact customer artifacts. For the `v1.1.7` candidate, use:
+3. Build the exact customer artifacts. For the `v1.1.8` candidate, use:
 
    ```bash
-   APP_VERSION=1.1.7 BUILD_NUMBER=1001012 \
+   ARCHS=arm64 APP_VERSION=1.1.8 BUILD_NUMBER=1001013 \
      bash Scripts/build_customer_app.sh
    ```
 
@@ -103,8 +103,8 @@ Run every command from the repository root.
    codesign --verify --deep --strict --verbose=2 \
      "$RELEASE_VERIFY_DIR/OpenFind.app"
    codesign -d -r- "$RELEASE_VERIFY_DIR/OpenFind.app"
-   lipo -archs \
-     "$RELEASE_VERIFY_DIR/OpenFind.app/Contents/MacOS/OpenFind"
+   test "$(lipo -archs \
+      "$RELEASE_VERIFY_DIR/OpenFind.app/Contents/MacOS/OpenFind")" = "arm64"
    defaults read \
      "$RELEASE_VERIFY_DIR/OpenFind.app/Contents/Info" CFBundleShortVersionString
    defaults read \
@@ -120,9 +120,9 @@ Run every command from the repository root.
    ```
 
    Attach `dist/OpenFind.dmg` read-only and verify its inner app has the same
-   version, build, signature, and `arm64 x86_64` slices as the ZIP app. Confirm
+   version, build, signature, and the `arm64` slice as the ZIP app. Confirm
    one physical `/Applications/OpenFind.app`, one LaunchServices entry,
-   one Dock bundle/path, the expected signature, both architectures, and a
+   one Dock bundle/path, the expected signature, the arm64-only executable, and a
    successful packaged CLI smoke search.
 
 6. Commit the release state, push `main`, and wait for CI on the exact pushed
@@ -214,7 +214,8 @@ The release is complete only when all of these checks pass:
   the intended release commit.
 - `dist/OpenFind.zip.sha256` and `dist/OpenFind.dmg.sha256` verify.
 - The archive contains exactly one app, and the app has the expected identifier,
-  version, build number, customer signature, and `arm64 x86_64` executable.
+  version, build number, customer signature, and arm64-only executable and
+  embedded native binaries.
 - Tests, visual regression, all three performance gates, packaged CLI smoke,
   local installation, and launch pass.
 - The public release is not a draft or prerelease and exposes the DMG, ZIP,
@@ -226,7 +227,8 @@ The release is complete only when all of these checks pass:
 - A clean temporary download of every public asset succeeds and verifies
   against its published checksum where applicable.
 - `appcast.xml` points at the public ZIP and contains the expected Sparkle
-  signature and version.
+  signature and version, plus `<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>`
+  for the native Apple-silicon-only release.
 
 ## [C] Fuses
 
@@ -322,15 +324,20 @@ cause, correction, and prevention.
 | 2026-09-24 | Download public `v1.1.4` assets with `gh release download` from inside the clean temp directory | `gh` failed with `fatal: not a git repository` because the working directory had changed to the download target | Re-ran from the repository root with `gh release download v1.1.4 --repo GravityPoet/OpenFind --dir <tmp> --clobber` | Never change out of the repository before `gh release download`; always pass `--repo` and `--dir` explicitly for clean-directory public-asset verification |
 | 2026-09-24 | Watch exact-SHA CI through a long `gh run watch` session during `v1.1.4` | The tool session was interrupted while the workflow was still `in_progress`, losing the watcher without a CI result | Polled `gh run view <run-id> --json status,conclusion,headSha` once per minute until `completed/success`, then verified every job and the exact SHA directly | Treat an interrupted watcher as an observation-channel failure; fall back to bounded direct `gh run view` polling and require exact-SHA plus per-job evidence |
 | 2026-09-24 | Install the post-release local repair while a temporary public-package audit bundle remained named `OpenFind.app` | The installer correctly found `/private/tmp/openfind-release-audit.f2QLYw/unpacked/OpenFind.app` in addition to `/Applications/OpenFind.app` and stopped the replacement | Renamed only the disposable audit bundle to `.app.disabled.audit`, kept its evidence, and reran the unchanged installer successfully | Keep extracted audit bundles outside the `.app` namespace before invoking the canonical uniqueness-gated installer |
-| 2026-09-24 | Push the keyboard-cleaning copy fix with `git push origin main` | The first attempt returned `git@ssh.github.com: Permission denied (publickey)` while `gh auth status` and `ssh -T git@github.com` were valid | Retried the identical push after the transient SSH failure; it advanced `main` successfully | Treat a single SSH publickey rejection as a transport/auth handshake failure; verify `gh auth status` and `ssh -T`, then retry once before changing remotes or credentials |
+| 2026-09-24 | Push the keyboard-cleaning copy fix with `git push origin main` | The first attempt returned a GitHub SSH `Permission denied (publickey)` transport error while `gh auth status` and the SSH probe were valid | Retried the identical push after the transient SSH failure; it advanced `main` successfully | Treat a single SSH publickey rejection as a transport/auth handshake failure; verify `gh auth status` and the SSH probe, then retry once before changing remotes or credentials |
 | 2026-10-01 | Derive the next public build from the old semantic formula | Public `v1.1.4` is build `1001004`, but local post-release repair builds occupy `1001008` and `1001009`; the old formula would make `v1.1.5` build `1001005`, which Sparkle would reject as lower | Use the monotonic post-repair formula `major * 1000000 + minor * 1000 + patch + 5`; `v1.1.5` is build `1001010`, and keep the workflow and source defaults aligned | Compare the candidate build against both the latest public asset and the installed repair build before tagging; never publish a lower or equal Sparkle build |
 | 2026-10-01 | Windows preflight before the macOS fallback | UTM was installed but no Windows VM artifact or required external volume was mounted, so Windows Setup/Portable acceptance could not run | Proceed with the verified macOS target only and leave Windows unpublished; resume Windows first when the VM/disk is available | Publish only platforms whose installer/portable runtime gates passed; record unavailable platform evidence instead of treating static source checks as acceptance |
 | 2026-10-01 | `gh api repos/GravityPoet/OpenFind/releases/latest --jq ...` | `net/http: TLS handshake timeout` during a read-only GitHub API probe | Retried the same read-only endpoint; the second attempt returned `v1.1.4` successfully | Treat a single GitHub TLS failure as a transport observation gap; retry before concluding that the latest release or asset is missing |
 | 2026-10-01 / 2026-10-04 | `bash Scripts/install_local_app.sh dist/OpenFind.zip` | Spotlight briefly returned a displaced path or `<none>` after atomic replacement; two automatic builds rolled back within the old ten-second window although package retries passed | Confirmed rollback and fresh metadata; retained exact unique-path equality, expanded the bounded wait to 30 seconds, and re-imported only the canonical app at five and fifteen seconds | Separate indexing latency from an invalid package; keep timeout rollback and exact uniqueness checks; never reset global indexing or delete an unrelated bundle to satisfy the gate |
 | 2026-10-01 | `gh run watch 36809642308` during the v1.1.5 exact-SHA CI gate | `failed to get run: ... TLS handshake timeout` while the workflow was still running | Switched to bounded `gh run view 36809642308 --json status,conclusion,jobs` polling and waited for the exact SHA to complete successfully | Treat a watcher/API transport failure as an observation-channel issue; never restart a workflow or infer failure without direct run state |
 | 2026-10-01 | `gh api repos/GravityPoet/OpenFind/contents/docs/RELEASE_SOP.md?ref=main` | zsh reported `no matches found` because the query string was unquoted | Quoted the complete API endpoint and retried through the authenticated Contents API | Quote GitHub API URLs containing `?`/`&` in zsh release commands |
-| 2026-10-01 | `git push origin main` for post-release SOP maintenance | `git@ssh.github.com: Permission denied (publickey)` after the v1.1.5 Release was already public | Verified `gh auth` but kept the published tag/release untouched and updated the SOP through the authenticated Contents API instead | For docs-only post-release maintenance, use the Contents API when Git SSH transport is unavailable; never move or rebuild the published tag |
+| 2026-10-01 | `git push origin main` for post-release SOP maintenance | GitHub SSH returned `Permission denied (publickey)` after the v1.1.5 Release was already public | Verified `gh auth` but kept the published tag/release untouched and updated the SOP through the authenticated Contents API instead | For docs-only post-release maintenance, use the Contents API when Git SSH transport is unavailable; never move or rebuild the published tag |
 | 2026-10-01 | CI run `36809295922`, `bash Scripts/test.sh` | Hosted Swift toolchain rejected `TerminalDeliveryCompletion.install` with `closure captures 'result' before it is declared`, while the local compiler accepted the shadowed name | Renamed the local value to `existingResult` and explicitly referenced `self.result`; rerun the exact SHA gate before tagging | Avoid local/property shadowing inside escaping Swift closures; require a hosted exact-SHA CI pass in addition to local release tests |
 | 2026-10-04 | Launch the Drive Alive, visual, and benchmark SwiftPM gates concurrently | SwiftPM shared `.build` state is not safe for concurrent builds; one benchmark saw `build.db: database is locked` and its test bundle was temporarily incomplete | Let the active build finish, then rerun the affected gate serially; all release gates passed on the serial rerun | Run SwiftPM-backed release gates one at a time unless each command has an isolated `--scratch-path` and build directory |
 | 2026-10-04 | v1.1.7 release run `37221079246`, remote `GlobalHotKeyRegistryTests.externalConflictAutomaticallyRecoversAfterOwnerReleasesShortcut` | The macOS arm64 runner returned Carbon `-9866` while registering the test's F19 blocker, so the test observed `.failed(-9866)` instead of its intended external conflict; the same suite passed locally and the failed job rerun completed the full release workflow | Reran the failed job without moving the immutable tag; remote tests, package build, benchmarks, appcast signing, and publication then passed | Treat a single Carbon hot-key registration error as runner-environment evidence only when the focused suite passes on the target checkout; require the complete release rerun before publication |
 | 2026-10-01 | First local DMG creation/checksum probe | Cleanup treated a temporary attach plist file as a directory (`NotADirectoryError`), and the first checksum manifest contained the `dist/` prefix so verification from `dist/` failed | Detached the image, removed the temp file with file-aware cleanup, and regenerated `OpenFind.dmg.sha256` from inside `dist/`; DMG verify and checksum then passed | Keep DMG staging cleanup type-aware and write relocatable checksum manifests from the artifact directory |
+| 2026-11-29 | Locate the requested OpenFind Linux VPS build before `v1.1.8` publication | Read-only searches of the known `gravity-vps` source, service, history, Docker, and build roots found no OpenFind checkout, Linux target, build script, or historical package; this SwiftPM project declares macOS 14 and imports AppKit/SwiftUI/PDFKit/Vision/Contacts/CoreServices | Keep Linux unpublished rather than fabricating or repurposing another project's artifact; request the exact private checkout/path and build command before adding a Linux asset | Every cross-project platform asset must have a reproducible source path, architecture, build command, and runtime/package acceptance evidence before entering the release allowlist |
+| 2026-11-29 | Build the first v1.1.8 demo from still source captures | The repository freeze gate correctly found a 1.533-second static span at the start of an input scene; an intermediate helper clip was also accidentally single-frame because `ffmpeg -loop 1` was omitted | Recreated each source clip with an explicit loop, 30 fps, bounded zoom motion, and the final output path; the unchanged release demo gate then passed H.264/1920×1080/30 fps, 60 seconds, and no freeze span ≥1.5 seconds | Treat source footage as motion material, not only a screenshot: probe every intermediate clip for frame count/duration before running the final demo builder |
+| 2026-11-29 | Generate the demo with a malformed one-frame intermediate clip | `ffmpeg` accepted the single-frame input and the release script produced a 28-second concat before its exact 60-second gate rejected it | Rebuilt all four intermediate clips with explicit `-loop 1 -t <duration>` and verified 360/600 frames before rerunning the release script | Validate each four-scene input's duration and frame count before composing the fixed 60-second presentation |
+| 2026-11-29 | Rebuild the customer DMG after introducing an arm64-only builder | `build_customer_app.sh` forwarded `ARCHS` to `build_app.sh` but not to `build_dmg.sh`, so a caller override could build the ZIP with one architecture while the DMG verifier used its default | Forward `ARCHS` explicitly into `build_dmg.sh` and rebuild/checksum both artifacts | Customer wrapper scripts must forward every architecture/version input to each dependent package stage |
+| 2026-11-29 | Locally generate the v1.1.8 appcast with Sparkle signing | The installed Keychain EdDSA key did not match the public key embedded in the customer app, so the local probe emitted `SUPublicEDKey ... does not match key EdDSA in the Keychain`; the generated unsigned structure still confirmed version, URL, and arm64 hardware metadata | Do not replace the configured release public key or read/rotate secrets locally; let the GitHub workflow sign with `SPARKLE_PRIVATE_ED_KEY`, then verify its signed appcast markers and checksum remotely | Local appcast probes without the release secret are structural evidence only; final Sparkle signature acceptance belongs to the workflow-owned key pair |

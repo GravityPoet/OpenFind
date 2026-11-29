@@ -33,9 +33,10 @@ jobs:
           OPENFIND_RUN_VISUAL_REGRESSION: "1"
         run: xcrun --sdk macosx swift test --filter VisualRegressionTests
 
-      - name: Build universal app bundle
+      - name: Build arm64 app bundle
         env:
           SIGN_IDENTITY: "-"
+          ARCHS: arm64
         run: bash Scripts/build_app.sh
 
       - name: Run index benchmark smoke test
