@@ -1,230 +1,252 @@
-<h2 align="center">🌐 <a href="./README-zh.md">中文用户：点击查看中文版本</a></h2>
+<h2 align="center">🌐 <a href="./README-zh.md">中文用户：点击查看中文版 README</a></h2>
 
-# 🚀 OpenFind
+<div align="center">
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Platform: macOS 14+](https://img.shields.io/badge/Platform-macOS_14+-black.svg)](https://apple.com)
-[![Swift: 6.0](https://img.shields.io/badge/Swift-6.0-orange.svg)](https://swift.org)
+<img src="Scripts/Assets/OpenFindIcon.png" width="88" alt="OpenFind app icon" />
 
-**One App, 5 Creative Tools**  
-*Millisecond Deep Search, Encrypted OCR Clipboard, Lid-Closed KeepAwake, External Disk Assistant & KeyLock.*
+<h1>OpenFind</h1>
 
-OpenFind frees you from multi-app lag: **Zero-latency search inside ZIPs and PDFs**, **Instant text extraction from screenshot clipboards with AES encryption**, **Keep servers and builds running with lid closed**, and **Check external-disk status on demand with one-time wake**.
+<p><strong>One native Swift 6 utility for macOS Apple Silicon that replaces 5 background Mac apps — instant file/ZIP/OCR search, tabbed file browser, AES-GCM OCR clipboard, lid-closed keep-awake, external disk assistant, and keyboard lock in a single local-only process.</strong></p>
 
-[**🚀 Download OpenFind v1.1.8 (macOS ARM64)**](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8) ·
-[v1.1.8 Release Notes](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8)
+<p>
+  <a href="https://github.com/GravityPoet/OpenFind/releases/latest"><img src="https://img.shields.io/github/v/release/GravityPoet/OpenFind?display_name=tag&style=flat-square&color=0071e3" alt="Latest Release" /></a>
+  <a href="#quick-start-60-seconds"><img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-111111?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+ Apple Silicon" /></a>
+  <a href="#licensing--commercial-terms"><img src="https://img.shields.io/badge/License-AGPL--3.0%20%2F%20Commercial-blue?style=flat-square" alt="License: AGPL-3.0 or Commercial" /></a>
+</p>
 
-![OpenFind first-run guide showing five capabilities and their shortcuts](docs/assets/openfind-welcome-en.png)
+<p>
+  <a href="https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg"><strong>Download macOS DMG (&lt; 10 MB, Apple Silicon)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#licensing--commercial-terms">Commercial License</a>
+</p>
 
-| Minimum-window search | Unified interface size |
+</div>
+
+![OpenFind first-run guide showing five native macOS capabilities and shortcuts with 2.79 million files indexed](docs/assets/openfind-welcome-en.png)
+
+| Instant Search Window | Unified Interface & Engine Settings |
 | :---: | :---: |
-| ![OpenFind search at its minimum window size](docs/assets/openfind-search-en.png) | ![OpenFind compact, default, and large interface-size settings](docs/assets/openfind-interface-size-en.png) |
+| ![OpenFind compact search window with 2.79 million files ready](docs/assets/openfind-search-en.png) | ![OpenFind settings tabs across Search, Keep Awake, Triggers, Drive Alive, Clipboard History, and Keyboard Cleaning](docs/assets/openfind-interface-size-en.png) |
+
+<p align="center">Want to see the full workflow first? <a href="docs/assets/OpenFind-60s-demo.mp4">Watch the 60-second demo video (MP4)</a> or read the <a href="https://github.com/GravityPoet/OpenFind/releases/latest">latest release notes</a>.</p>
 
 ---
 
-## 🎯 Core Value Proposition
+## Why OpenFind Exists
 
-This isn't just a simple replacement or bloated utility bundle. OpenFind unifies 5 creative tools into a single micro-native process, so five always-on utilities stop each holding their own resident memory. Measured, not promised — one process at ~274 MB after 21 hours of uptime with live search indexes:
+Most Mac developers end up running **five separate menu-bar apps** just to get a sane daily workflow: a Spotlight replacement, a clipboard manager, a keep-awake utility, a drive spin-down script, and a keyboard cleaner. Every extra daemon eats resident memory, fragments your shortcuts, adds paid subscriptions, or stores sensitive copied secrets in plaintext.
 
-![OpenFind in Activity Monitor: a single process at 274 MB after 21 hours of uptime](docs/assets/openfind-memory-actual.png)
+**OpenFind collapses all five into one native Swift 6 / SwiftUI app under 10 MB — zero Electron, zero cloud dependency, zero telemetry.**
 
----
+Measured, not promised — one resident process holding **274.3 MB** in Activity Monitor after 21 hours of uptime with live search indexes:
 
-## 🔥 The Why: Why You Need OpenFind
+![Activity Monitor measurement showing OpenFind as a single process using 274.3 MB of memory after 21 hours of uptime](docs/assets/openfind-memory-actual.png)
 
-### The Bloated Utility Nightmare
-To get a decent workflow on macOS, developers usually end up installing:
-1. **Spotlight Alternatives / Search tools**: Heavy, slow indexing that burns CPU cycles.
-2. **Clipboard Managers**: Unencrypted clipboard history tools that accidentally leak passwords.
-3. **Keep-Awake Utilities (Caffeine/Amphetamine)**: Basic menu bar toggles without smart automation or clamshell support.
-4. **Drive Keep-Alive Utilities**: Separate scripts to stop external drives from spinning down.
-5. **Keyboard Cleaner Tools**: Single-function utility apps just to wipe off keycaps.
+| Dimension | OpenFind (1 Native Swift App) | 5 Separate Utilities (Spotlight + Paste + Amphetamine + Scripts) | Paid Bundles / Cloud Launchers |
+| :--- | :--- | :--- | :--- |
+| **Memory & Footprint** | **1 native process** (< 10 MB DMG; ~274 MB measured after 21 h uptime with `mmap` index) | 5 resident daemons competing for RAM, menu bar space, and battery | Heavy Electron or cloud-sync runtimes plus multiple subscriptions |
+| **Deep File & Archive Search** | **Sub-second `mmap` path search** + content search inside code, PDFs, Office, iWork, `.zip`/`.tar.gz`, and **local Vision OCR** on images & scanned PDFs | Slow scans; usually misses archive interiors, regex, or scanned-PDF OCR | Often split across separate paid search tools or cloud indexing |
+| **Clipboard Security** | **AES-GCM encrypted SQLite** (`secure_delete=ON`), local Vision OCR, Paste Stack, auto-ignore 1Password/Keychain | Plaintext caches or unencrypted history databases risk leaking API keys | Cloud-synced clipboard stores sensitive text off-device |
+| **Power & Hardware Tools** | **Clamshell keep-awake**, 14 automated triggers, Amphetamine-compatible AppleScript, External Disk Assistant & Keyboard Lock | Requires 3 extra apps or fragile shell scripts | Typically not included |
+| **Privacy & Licensing** | **100% local-first**, free under `AGPL-3.0-only`, optional **Commercial Dual-License** | Mixed closed-source privacy models and separate updates | Recurring monthly fees and closed source |
 
-### The OpenFind Solution
-OpenFind combines all 5 essential power-tools into a single, unified, privacy-first native macOS application that consumes minimal system RAM and CPU.
-
----
-
-## 🆚 Before vs. After
-
-| Scenario / Feature | 5 Separate Apps (Spotlight + Paste + Amphetamine + etc.) | OpenFind Way 🚀 |
-| :--- | :--- | :--- |
-| **System Resource Impact** | 🥵 5 background processes, each holding its own resident memory and battery drain. | 🍃 **One lightweight native engine** with `mmap` binary index — ~274 MB measured after 21 h uptime. |
-| **File & Content Search** | ⏱️ 5~10s disk scans; no regex, no deep search in ZIPs. | ⚡ **Instant millisecond search** across code, PDFs, Office & inside ZIPs without extracting. |
-| **Clipboard History** | 🔓 Plaintext storage, security risk for API keys. | 🔐 **Encrypted SQLite storage**, Vision OCR text recognition, Paste Stack & auto-privacy masking. |
-| **Sleep Prevention** | ☕ Manual toggles; breaks when you close the MacBook lid. | ☕ **Smart Keep-Awake**, Clamshell (Lid-Closed) Mode, and condition-based automation (App/Download). |
-| **External Drive Health** | 🛑 Hard drives sleep, disconnect, or freeze Finder. | 💾 **External Disk Assistant**: Shows per-folder status with one-time wake; optional advanced continuous mode may only reduce wake-up waits on some spinning drives. |
-| **Keyboard Maintenance** | 🧼 Download another 3rd-party app to lock keyboard. | 🔒 **Instant Keyboard Lock** via shortcut to clean keycaps or block pet accidents. |
+**When NOT to use OpenFind:**
+- **You run Intel (`x86_64`) macOS, macOS 13 or earlier, Windows, or Linux** — OpenFind ships strictly for Apple silicon (`arm64`) Macs on macOS 14+.
+- **You want cloud AI semantic search, cross-device cloud clipboard sync, or a large third-party plugin store** — OpenFind is intentionally local-first and self-contained.
+- **You require an Apple-notarized binary with zero first-launch prompt** — public builds use OpenFind's pinned self-signed certificate (requiring a one-time `Open Anyway` click; maintainers and commercial teams can sign and notarize with their own Developer ID).
 
 ---
 
-## ✨ One App, 5 Creative Tools
+## Three Killer Capabilities
 
-### 1. ⚡ Hyper-Fast Local Engine (File & Content Search)
-* **Quick Search**: Find apps, files, System Settings, Safari/Chrome bookmarks (including Safari Reading List), authorized contacts, and instant calculations (scientific functions, exponents, percentages, and hex/binary/octal/decimal conversions) in one panel. Chinese, English, and pinyin matching are supported. `⌘1–9` opens the first nine results; load more for the rest. The Search Modes menu exposes each source.
-* **Full Search**: File contents, regex, tags, size/date filters, scope selection, an optional right-side Preview Inspector (`⌥⌘P`) with highlighted match excerpts, and all results. Transfer from Quick Search with `in query`, `tags label`, or `⌥↩`.
-* **Native File Browser (`⇧⌘B`)**: Finder-style tabbed browser with Icons, List, Columns, and Gallery views, sidebar favorites and volume eject, Quick Look, batch rename, ZIP compress/extract, Open in Terminal, conflict resolution, and undo/redo — jump straight from search results via **Manage in File Browser**.
-* **Instant `mmap` Indexing**: Loads millions of file paths in microseconds without heap memory overhead.
-* **Real-time FSEvents Sync**: Instantly indexes terminal changes (`git pull`, `touch`) as they happen.
-* **Deep Space Extraction**: Search inside PDFs, Word/Excel, Apple iWork, and stream inside `.zip` / `.tar.gz` compressed archives without disk extraction.
-* **Image & Scan Content Search**: Find Chinese and English text in PNG, JPEG, HEIC, WebP, TIFF and BMP images, and PDF pages without a text layer, with matching-text previews. Use `in keyword` or `content:"keyword"`; macOS performs OCR locally on demand during content searches, with no additional AI model download. This searches recognized words; scene descriptions, semantic similarity and audio/video content search are not included.
-* **Regex, Globs & Quick Look**: Complete support for `src/**/*.swift`, `regex:^Report-[0-9]+$`, and instant `Space` key Quick Look preview.
+### 1. Search Everything — Including Inside Archives, Scanned PDFs & Screenshots — Plus a Tabbed File Browser
+- **Instant path search at million-file scale**: Memory-mapped (`mmap`) binary index loads millions of paths without heap blowup and stays live via `FSEvents` as `git pull` or terminal scripts change files.
+- **No-extract deep content & local OCR**: Search inside source code, PDFs, Word/Excel/PowerPoint, Apple iWork, and stream inside `.zip` / `.tar.gz` archives without writing temp files to disk. On-device macOS Vision OCR finds English and Chinese text in PNG, JPEG, HEIC, WebP, TIFF, BMP images and scanned PDF pages — no AI model downloads and no cloud uploads. *(Searches recognized words only; no semantic/embedding or audio/video search.)*
+- **Launcher + Finder-style File Browser (`⇧⌘B`)**: Quick Search (`⌃⌥F` or double-tap `⌃`) launches apps, files, System Settings, Safari/Chrome bookmarks, authorized contacts, scientific/hex/binary calculations, and direct commands in **Terminal.app, Ghostty 1.3+, or iTerm2 3+**. Jump straight from results into the built-in tabbed File Browser with Icons/List/Columns/Gallery views, Quick Look, batch rename, ZIP compress/extract, and undo/redo.
 
-### 2. 📋 Encrypted Clipboard Manager & OCR Tool
-* **Encrypted Storage**: AES-GCM encryption. Apple-signed builds keep the key in the macOS Keychain; the self-signed local/customer build uses a user-only (`0600`) key file so updates do not repeatedly prompt for credentials. Clipboard payloads never enter logs.
-* **Vision Framework OCR**: Copy any screenshot or image, and OpenFind automatically extracts and lets you search text inside images.
-* **Sequential Paste Stack**: Copy 10 items in order, then paste them sequentially with a single shortcut.
-* **Snippet Expansion & Auto-Privacy**: Pin frequent snippets and automatically ignore 1Password, Keychain, and sensitive app data.
-* **Immediate Two-Column Preview**: Clipboard history opens with the list and selected-item preview side by side; your resized window frame is remembered.
-* **Configuration Transfer & Sync**: Settings → Search → Configuration and Sync exports/imports portable preferences and saved text snippets, or syncs through a folder you choose. Clipboard history, keys, permissions, login items, and machine-specific folder/drive targets remain local. Conflicts preserve both copies; import has a recovery action. The JSON contains readable snippets, so choose a private folder.
+### 2. AES-GCM Encrypted Clipboard History with Automatic Screenshot OCR
+- **Built for developers who copy secrets**: Every record is encrypted with AES-GCM inside a hardened SQLite store (`PRAGMA secure_delete=ON`, `PRAGMA trusted_schema=OFF`, `0600` file permissions) and clipboard payloads never enter logs. Automatically skips 1Password, Keychain, and sensitive pasteboard types.
+- **Turn screenshots into searchable text**: Copy any screenshot or image and Apple Vision extracts its text locally so you can find it later from history.
+- **Faster daily pasting, zero cloud lock-in**: Opens with an immediate two-column preview, supports sequential **Paste Stack** and pinned **Snippets**, and exports portable preferences/snippets via JSON or a private sync folder while keeping clipboard history, keys, and permissions strictly on each Mac.
 
-### 3. ☕ Smart Keep-Awake & Clamshell (Lid-Closed) Mode
-* **Sleep Prevention**: Keep your Mac display or system awake for custom durations or indefinitely.
-* **Clamshell Mode**: Keep your MacBook running complex scripts or servers even when the lid is closed. Toggling it runs `pmset disablesleep`, so macOS asks for an administrator password.
-* **Automated Condition Triggers**: Activate keep-awake automatically on 14 condition types — running apps, active downloads, CPU load, Wi-Fi/VPN network, connected displays, USB/Bluetooth devices, schedules, and more.
-* **Low-Battery Guard**: Automatically restores normal sleep rules when battery drops below safety thresholds.
-* **Amphetamine-Compatible AppleScript**: OpenFind implements Amphetamine's AppleScript command set, so your existing keep-awake automation scripts keep working (no affiliation with Amphetamine).
-
-### 4. 💾 External Disk Assistant
-* **On-Demand Status and Wake**: Shows connection and writability per folder, with a one-time wake per target that never starts a background loop.
-* **Advanced Continuous Mode (Optional)**: Rewrites one small bounded marker on a timer only when explicitly enabled; uses extra power and cannot fix disconnects caused by cables, power, docks, drivers, networks, or firmware.
-
-### 5. 🔒 Instant Keyboard Lock
-* **One-Click Cleaning**: Instantly lock all keyboard inputs with a customizable hotkey to safely wipe your MacBook keyboard or protect against accidental pet typing.
-* **Secure Input Awareness**: Detects macOS secure-input sessions and avoids claiming a lock when the system cannot deliver keyboard events to the app.
+### 3. Automated Keep-Awake (Clamshell), External Disk Assistant & Keyboard Lock
+- **Smart Keep-Awake & Lid-Closed Mode**: Run timed, indefinite, while-app-runs, or while-downloading sessions backed by **14 automated trigger conditions** (schedule, idle time, Wi-Fi, DNS, IP, Cisco AnyConnect VPN, mounted volume, running app, CPU usage, displays, Bluetooth, audio output, USB, battery/power), low-battery auto-restore, and **Amphetamine-compatible AppleScript** *(unaffiliated with Amphetamine)*. Clamshell mode toggles `pmset disablesleep` with administrator authorization (or an optional one-time restricted rule that never stores passwords).
+- **External Disk Assistant**: Displays per-folder connection and writability status with an on-demand one-time wake that never spins a background loop. *(An optional bounded continuous mode exists for spinning drives, uses extra power, and cannot fix hardware, cable, dock, driver, or firmware disconnects.)*
+- **Instant Keyboard Lock (`⌥⌘K`)**: Freeze all keyboard input in one shortcut to wipe keycaps or stop pet accidents, with macOS Secure Input detection so it never reports a false lock.
 
 ---
 
-## ⚡ Quick Start (60 Seconds)
+## Quick Start (60 Seconds)
 
-> **Prerequisites**: macOS 14.0+ (Sonoma or later) · Apple silicon Mac · Swift 6.0 / Xcode 16+ (for source build)
+> **Prerequisites**: macOS 14.0+ (Sonoma or later) · Apple silicon (`arm64`) Mac · Xcode 16+ / Swift 6.0 only if building or running CLI from source
 
-### Run CLI Mode
-```bash
-# 1. Clone & Navigate
-git clone https://github.com/GravityPoet/OpenFind.git && cd OpenFind
+### Option A: Install the Signed macOS App (Recommended)
 
-# 2. Build with macOS 14+ SDK
-xcrun --sdk macosx swift build
-
-# 3. Perform an instant search for code containing "OpenFind"
-xcrun --sdk macosx swift run OpenFind --search "ext:swift content:OpenFind"
-```
-
-### Install with Homebrew
-
-```bash
-brew install --cask GravityPoet/tap/openfind
-```
-
-### Install the signed GUI release
-
-1. Download `OpenFind.dmg` and `OpenFind.dmg.sha256` (recommended for drag-and-drop
-   installation), or `OpenFind.zip` and `OpenFind.zip.sha256`, from the
-   [latest GitHub Release](https://github.com/GravityPoet/OpenFind/releases/latest).
-2. Put the selected package and checksum file in the same folder and verify it:
+1. Download **`OpenFind.dmg`** directly from the [latest release download](https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg) (and optionally grab `OpenFind.dmg.sha256` from the [release page](https://github.com/GravityPoet/OpenFind/releases/latest) to verify integrity).
+2. Verify the download checksum in the same folder:
 
 ```bash
 shasum -a 256 -c OpenFind.dmg.sha256
-# For the ZIP alternative, use:
-# shasum -a 256 -c OpenFind.zip.sha256
 ```
 
-3. Double-click the DMG and move `OpenFind.app` to **Applications**. If using the
-   ZIP, double-click it first, then move `OpenFind.app`. Open it from
-   **Finder → Applications**.
-4. If macOS blocks that first launch, close the alert and open
-   **System Settings → Privacy & Security**. In the **Security** section, click
-   **Open Anyway** next to OpenFind, then confirm **Open**.
-
-> **Open Anyway** appears only after one blocked launch attempt and is normally
-> needed once. If it is missing, try opening OpenFind once from Applications,
-> then return to Privacy & Security.
-
-To build from source instead, clone the repository and run
-`bash Scripts/build_customer_app.sh`; maintainers can install atomically with
-`bash Scripts/install_local_app.sh`.
-
----
-
-## ⚙️ Power Commands & Syntax Examples
+Expected output:
 
 ```text
-# --- QUICK SEARCH (add a space after each command) ---
-app Safari             # Apps only; settings Bluetooth searches settings
-open Report-*.pdf      # Open files; a leading space also selects files
-find Report            # Reveal in Finder
-in quarterly budget    # Transfer to Full Search contents
-bm Swift               # Bookmarks; contacts Alex searches contacts
-recent TextEdit        # Choose an app to view its recent documents
-~/Documents/*.pdf      # Directory navigation and wildcards
-calc (2+3)*4           # Return copies the result; direct arithmetic also works
-define launch          # Local dictionary; Return opens Dictionary
-web OpenFind           # Choose a search engine, then Return opens the browser
-system lock            # Lock Screen; system screensaver / sleep
-g pwd                  # Return runs the command in your selected terminal
-
-# --- SEARCH SYNTAX ---
-*.pdf briefing          # PDF files containing briefing in name
-type:code openfind      # Source code files containing openfind
-regex:^Report-[0-9]+$   # Match names using regex
-content:"API_SECRET"    # Deep text search in files, PDFs & Zipped sources
-in:~/Projects   # Search recursively inside specific directory
-tag:Project;Important  # Finder tag filtering
-size:>10mb dm:today     # Filter by size and modified (dm:) / created (dc:) date
-report AND NOT draft    # Boolean operators: AND / OR / NOT
-
-# --- SHORTCUT CHEAT SHEET ---
-⌃⌥F                     # Quick search: apps, files, and folders
-⌃ ⌃                    # Optional: double-tap Control (Settings → Search → Trigger)
-⌘1…9                   # Open a quick result directly
-⌘↩                     # Reveal the selected result in Finder
-⌥↩                     # From Quick Search, open Full Search
-Tab / →                # Enter a folder or show an app’s recent documents
-⇧Tab / ⌘←              # Go back
-⌘Y (Quick Search)     # Preview; Space also works after ↑↓ selection
-Space (Full Search)    # Native Quick Look preview
+OpenFind.dmg: OK
 ```
 
-Use `contacts ` to grant Contacts access on first use. Safari bookmarks and some recent-document lists require Full Disk Access. Recent documents depend on the app publishing its list to macOS; supported file types are never treated as usage history. Lock Screen requires Accessibility access.
+3. Open `OpenFind.dmg`, drag `OpenFind.app` into **Applications**, and launch it from **Finder → Applications**. Press `⌃⌥F` to open Quick Search or `⌃⌥C` for Clipboard History.
 
-The terminal prefix defaults to `g`. Choose any English letter in Settings → Search → Run in Terminal. Empty Quick Search shows a clickable hint for the current prefix; clicking it fills the prefix and positions the cursor after the space. New installations use Terminal.app by default; upgrades preserve the previous selection, including the legacy system-file association; Settings lists installed direct integrations such as Terminal.app, Ghostty, and iTerm2. Choose one once and OpenFind sends commands through that terminal's native scripting interface, without relying on `.command` file associations or helper apps. Use Test Run to confirm execution and first-use Automation permission. Ghostty 1.3+ and iTerm2 3+ are supported. Commands use the selected terminal's normal new-window or new-tab behavior; use `g cd /target/directory && command` to choose a directory explicitly. OpenFind does not save command history; your shell's history settings still apply.
+> **First-launch Gatekeeper fix (one time)**: Official customer builds are signed with OpenFind's pinned self-signed certificate (not Apple-notarized). If macOS blocks the first launch, close the alert, open **System Settings → Privacy & Security → Security**, click **Open Anyway** next to OpenFind, and confirm **Open**. *(The button appears only after one blocked launch attempt.)*
 
----
-
-## 🏗️ Architecture & Security First
-
-OpenFind is built using **Swift 6 & SwiftUI** with strict privacy guarantees:
-* **Local Search**: No telemetry or cloud analytics. Bookmarks, contacts, and recent documents stay local and are excluded from configuration sync. Web searches go to your browser only when activated. Sparkle update checks can be disabled.
-* **Unidirectional State Architecture**: Clean separation between `Views -> State -> Engine -> Models`.
-* **Process-Isolated Extraction**: Decompression and text extraction for untrusted archives run in isolated helper processes with output and time limits.
-
----
-
-## 📦 Packaging & Code Signing
-
-The official v1.1.8 customer artifact is a native ARM64 (`arm64`) build
-signed by OpenFind's pinned customer certificate. It is not Apple-notarized;
-the one-time first-launch override above is expected.
+### Option B: Run Headless CLI Search from Source
 
 ```bash
-# Pinned customer release build
+git clone https://github.com/GravityPoet/OpenFind.git && cd OpenFind
+xcrun --sdk macosx swift build
+xcrun --sdk macosx swift run OpenFind --search "ext:swift content:OpenFind" Sources/OpenFind/CLI
+```
+
+Expected output:
+
+```text
+/path/to/OpenFind/Sources/OpenFind/CLI/CLIRunner.swift
+    ↳ /// Usage: OpenFind --search <query> [paths...] [options]
+— 1 result(s) —
+```
+
+---
+
+## Who Needs OpenFind
+
+- **macOS Software Engineers & DevOps**: Jump into any file across multi-million-file trees, search inside `.zip`/`.tar.gz` artifacts and scanned specs without extracting, fire commands directly into Ghostty/iTerm2/Terminal (`g ...`), and keep long builds alive with the lid closed.
+- **Security-Conscious Power Users**: Copy tokens, config snippets, and error screenshots all day with AES-GCM encrypted local storage and zero telemetry — replacing five separate menu-bar apps with one Swift binary.
+- **Engineering Teams & Software Vendors**: Evaluate a native Swift 6 search, OCR, clipboard, and power-management engine in source form today, with a clean **Commercial Dual-License** path when you need closed-source embedding or proprietary distribution.
+
+---
+
+## Licensing & Commercial Terms
+
+OpenFind uses a dual-licensing model: free and open source under **[`AGPL-3.0-only`](./LICENSE)**, with a separate written **Commercial License** available for organizations that need proprietary rights.
+
+| Capability / Requirement | Community Edition (`AGPL-3.0-only`) | Commercial License (Written Agreement) |
+| :--- | :--- | :--- |
+| **Individual & Internal Use** | Free under AGPL-3.0 terms | Covered by commercial agreement |
+| **Closed-Source Product Embedding** | Must release combined work under AGPL-3.0 | **Permitted** (AGPL copyleft exemption) |
+| **Modified Private / Hosted Distribution** | Must provide corresponding source (AGPL §13) | **Permitted** under negotiated terms |
+| **OEM, White-Label & Private Extensions** | Not permitted under AGPL-only terms | **Available** by written agreement |
+| **IP & Contribution Cleanliness** | All external PRs require accepted CLA | Clean dual-license rights backed by CLA |
+
+**[Request a Commercial License](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)** (gravitypoet&#64;icloud.com · GitHub: [@GravityPoet](https://github.com/GravityPoet)) — full policy in [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md).
+
+- *Legal boundaries*: Only a separate written agreement signed by the project owner grants commercial or trademark rights; do not send confidential materials before an NDA or agreement is in place. See [LICENSE](./LICENSE), [CONTRIBUTING.md](./CONTRIBUTING.md), [CONTRIBUTOR_LICENSE_AGREEMENT.md](./CONTRIBUTOR_LICENSE_AGREEMENT.md), and [TRADEMARKS.md](./TRADEMARKS.md).
+- *Privacy & platform boundaries*: Zero telemetry or cloud analytics. Bookmarks, contacts, clipboard history, encryption keys, and permissions remain strictly local and are excluded from configuration sync. Web search reaches your browser only when explicitly triggered, and Sparkle update checks can be disabled. Requires macOS 14+ on Apple silicon (`arm64`).
+
+---
+
+## Deep Reference
+
+<details>
+<summary><strong>Power Commands, Search Syntax, Terminal Integrations &amp; Shortcuts</strong></summary>
+
+```text
+# --- QUICK SEARCH (type command + space) ---
+app Safari             # Apps only; settings Bluetooth searches System Settings
+open Report-*.pdf      # Open files; a leading space also filters files
+find Report            # Reveal in Finder
+in quarterly budget    # Jump to Full Search content query
+bm Swift               # Safari/Chrome bookmarks; contacts Alex searches contacts
+recent TextEdit        # Pick an app to browse its recent documents
+~/Documents/*.pdf      # Directory navigation and wildcards
+calc (2+3)*4           # Scientific/base calculator (Return copies result)
+define launch          # Local dictionary summary (Return opens Dictionary)
+web OpenFind           # Pick a search engine; browser opens only on Return
+system lock            # Lock Screen (requires Accessibility); screensaver / sleep
+g pwd                  # Run command in your selected terminal
+
+# --- FULL SEARCH SYNTAX ---
+*.pdf briefing          # PDFs with "briefing" in the filename
+type:code openfind      # Source code files matching "openfind"
+regex:^Report-[0-9]+$   # Regular-expression filename match
+content:"API_SECRET"    # Deep text search across files, PDFs, images & archives
+in:~/Projects           # Recursive directory scope
+tag:Project;Important   # Finder tag filter
+size:>10mb dm:today     # Size + modified (dm:) / created (dc:) date filters
+report AND NOT draft    # Boolean operators: AND / OR / NOT
+
+# --- KEYBOARD SHORTCUTS ---
+⌃⌥F                     # Quick Search (optional double-tap ⌃ in Settings → Search → Trigger)
+⌃⌥C                     # Encrypted Clipboard History
+⌃⌥A                     # Keep Awake toggle
+⇧⌘B                     # Native Tabbed File Browser
+⌥⌘K                     # Instant Keyboard Lock
+⌘1…9                    # Open quick result 1–9 directly
+⌘↩ / ⌥↩                # Reveal in Finder / Transfer Quick Search to Full Search
+⌥⌘P                     # Toggle Full Search Preview Inspector
+Tab / →  ·  ⇧Tab / ⌘←   # Enter folder or app recent docs · Go back
+⌘Y / Space              # Preview in Quick Search / Native Quick Look in Full Search
+```
+
+**Permissions & Terminal Notes**: `contacts ` requests Contacts access on first use; Safari bookmarks and some recent-document lists require Full Disk Access; Lock Screen requires Accessibility access. Terminal commands default to prefix `g` (configurable to any English letter in **Settings → Search → Run in Terminal**) and integrate directly with **Terminal.app**, **Ghostty 1.3+**, and **iTerm2 3+** via native scripting (no `.command` file hacks; OpenFind never stores command history; use `g cd /target/dir && cmd` to target a directory).
+
+</details>
+
+<details>
+<summary><strong>CLI Flags, Source Packaging &amp; Developer ID Notarization</strong></summary>
+
+Verified flags from `CLIRunner.swift`:
+
+```text
+Usage: OpenFind --search <query> [paths...] [options]
+  --content      search file contents (default: file names)
+  --both         match file name or contents
+  --regex        regular-expression match
+  --wildcard     wildcard match (* ?)
+  --word         whole-word match
+  --fuzzy        fuzzy name match
+  --case         case-sensitive
+  --hidden       include hidden files (default)
+  --no-hidden    exclude hidden files
+  --packages     search inside .app / .bundle packages (default)
+  --no-packages  exclude package contents
+  --deep         include cache/log/system locations
+  --refresh      rebuild the index before searching
+  --timing       print refresh/search/flush timings to stderr
+  -h, --help     show usage and exit
+```
+
+Build the customer app bundle from source or sign and notarize with your own Apple Developer ID:
+
+```bash
+# Build native arm64 customer app (ZIP + DMG)
 bash Scripts/build_customer_app.sh
 
-# Optional Developer ID signed and notarized build for maintainers
+# Atomic local install for maintainers
+bash Scripts/install_local_app.sh
+
+# Optional: Apple Developer ID signed & notarized build
 SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
   NOTARIZE=1 \
   NOTARY_PROFILE="openfind-notary" \
   bash Scripts/build_app.sh
 ```
 
+</details>
+
+<details>
+<summary><strong>Architecture &amp; Security Controls</strong></summary>
+
+- **Unidirectional Swift 6 / SwiftUI architecture**: Clean separation across `Views -> State -> Engine -> Models`, plus a dedicated `OpenFindBrowser` module for the Finder-style file browser.
+- **Process-isolated content extraction**: Archive listing/streaming (`bsdtar`, `gzip`, `bzip2`) and structured fallbacks run in bounded helper processes (`LimitedProcess`) with strict byte and timeout caps (`15s` timeout, bounded output).
+- **Hardened clipboard key handling**: Apple Developer ID builds store the AES-GCM key in the macOS Keychain; self-signed customer builds use a user-only (`0600`) local key file inside a `0700` directory so app updates do not repeatedly trigger Keychain dialogs.
+
+</details>
+
 ---
 
-## ⚖️ Licensing & Commercial Terms
-
-OpenFind Community Edition is open source under the **[AGPL-3.0 License](./LICENSE)**.
-
-- **Open Source Free Use**: Any individual or enterprise may use and distribute OpenFind for free in accordance with AGPL-3.0 license terms.
-- **Commercial Dual-License**: If you or your organization need closed-source integration, exemption from AGPL-3.0 copyleft obligations, or proprietary redistribution rights, please contact us for a [Commercial License](mailto:gravitypoet&#64;icloud.com). See [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md) for details.
-- **Contributor Agreement (CLA)**: External contributions are covered by our CLA to maintain dual-licensing clean rights. See [CONTRIBUTING.md](./CONTRIBUTING.md).
-- **Trademarks**: See [TRADEMARKS.md](./TRADEMARKS.md).
+<p align="center">
+  <strong>Ready to replace 5 background Mac apps with one native Swift engine?</strong><br />
+  <a href="https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg"><strong>Download OpenFind for macOS (Apple Silicon .dmg)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry">Request a Commercial License</a>
+</p>

@@ -1,226 +1,252 @@
-<h2 align="center">🌐 <a href="./README.md">Switch to the English version</a></h2>
+<h2 align="center">🌐 <a href="./README.md">English Version — Read in English</a></h2>
 
-# 🚀 OpenFind
+<div align="center">
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Platform: macOS 14+](https://img.shields.io/badge/Platform-macOS_14+-black.svg)](https://apple.com)
-[![Swift: 6.0](https://img.shields.io/badge/Swift-6.0-orange.svg)](https://swift.org)
+<img src="Scripts/Assets/OpenFindIcon.png" width="88" alt="OpenFind 应用图标" />
 
-**一个 App，5 个创造性的工具**  
-*毫秒级深层搜索、全加密 OCR 剪贴板、合盖防休眠、外接磁盘助手与键盘锁。*
+<h1>OpenFind</h1>
 
-OpenFind 让你不再被多工具卡顿折磨：**零延迟穿透代码与 ZIP 包**、**复制截图瞬间提取文字且全加密防护**、**合上 MacBook 屏幕编译与下载绝不断开**、**按需查看外接磁盘状态并单次唤醒**。
+<p><strong>专为 Apple 芯片 Mac 打造的原生 Swift 6 全能效率引擎：1 个本地进程替代 5 款常驻后台工具——毫秒级文件/ZIP/OCR 搜索、标签页文件浏览器、AES-GCM 加密 OCR 剪贴板、合盖防休眠、外接磁盘助手与一键键盘锁。</strong></p>
 
-[**🚀 立即下载 OpenFind v1.1.8 (macOS ARM64)**](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8) ·
-[查看 v1.1.8 发布说明](https://github.com/GravityPoet/OpenFind/releases/tag/v1.1.8)
+<p>
+  <a href="https://github.com/GravityPoet/OpenFind/releases/latest"><img src="https://img.shields.io/github/v/release/GravityPoet/OpenFind?display_name=tag&style=flat-square&color=0071e3" alt="最新发布版本" /></a>
+  <a href="#60-秒极简上手"><img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-111111?style=flat-square&logo=apple&logoColor=white" alt="支持 macOS 14+ Apple 芯片" /></a>
+  <a href="#许可与商业授权"><img src="https://img.shields.io/badge/License-AGPL--3.0%20%2F%20Commercial-blue?style=flat-square" alt="AGPL-3.0 开源与商业双许可" /></a>
+</p>
 
-![OpenFind 首次引导：五项能力及其快捷键](docs/assets/openfind-welcome.png)
+<p>
+  <a href="https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg"><strong>立即下载 macOS DMG 安装包（&lt; 10 MB，Apple 芯片）</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#许可与商业授权">商业授权咨询</a>
+</p>
 
-| 最小窗口搜索界面 | 统一界面尺寸 |
+</div>
+
+![OpenFind 首次引导：五项原生 macOS 能力与快捷键，底部已索引 278 万+ 文件](docs/assets/openfind-welcome.png)
+
+| 紧凑搜索窗口 | 统一界面与引擎设置 |
 | :---: | :---: |
-| ![OpenFind 最小窗口下的搜索界面](docs/assets/openfind-search.png) | ![OpenFind 紧凑、默认和大号界面尺寸设置](docs/assets/openfind-interface-size.png) |
+| ![OpenFind 紧凑搜索窗口，278 万+ 文件索引就绪](docs/assets/openfind-search.png) | ![OpenFind 搜索、防休眠、触发器、外接磁盘、剪贴板历史与键盘清洁统一设置面板](docs/assets/openfind-interface-size.png) |
+
+<p align="center">想先看 1 分钟上手实录？<a href="docs/assets/OpenFind-60s-demo.mp4">观看 60 秒演示视频（MP4）</a> 或查看 <a href="https://github.com/GravityPoet/OpenFind/releases/latest">最新发布说明</a>。</p>
 
 ---
 
-## 🎯 核心价值
+## 为什么做 OpenFind？
 
-这不是简单的软件拼凑或臃肿替代。OpenFind 将 5 个创造性的工具融为一体，让 5 个常驻工具不再各占一份内存。实测胜于承诺——单进程连续运行 21 小时、搜索索引在线的情况下约 274 MB：
+为了把 macOS 调教顺手，大多数开发者和重度用户最后都在菜单栏里挂了 **5 个独立的后台应用**：搜索启动器、剪贴板历史、防休眠工具、移动硬盘防掉盘脚本、清洁键盘锁。结果是 5 个进程各自常驻吃内存、快捷键互相打架、多个订阅费叠加，还把复制过的密码和 API Key 明文留在硬盘或云端。
 
-![活动监视器实测：OpenFind 单进程运行 21 小时后占用 274 MB](docs/assets/openfind-memory-actual.png)
+**OpenFind 用一个不到 10 MB 的原生 Swift 6 / SwiftUI 应用统一解决这五类高频刚需——无 Electron、无云端依赖、无任何遥测。**
 
----
+实测胜过口号——开启实时文件索引并连续运行 **21 小时**后，活动监视器中单进程内存占用仅 **274.3 MB**：
 
-## 🔥 为什么你需要 OpenFind？
+![活动监视器实测：OpenFind 单进程连续运行 21 小时后内存占用 274.3 MB](docs/assets/openfind-memory-actual.png)
 
-### 传统工具的臃肿噩梦
-为了获得舒适的 macOS 开发体验，开发者通常需要同时安装：
-1. **Spotlight 替代品 / 搜索工具**: 索引极其臃肿缓慢，狂占 CPU 和 SSD。
-2. **剪贴板管理工具**: 许多第三方剪贴板工具未加密，容易在后台泄露密码与密钥。
-3. **防休眠工具 (Amphetamine / Caffeine)**: 缺乏智能自动化，合盖即断开，功能单一。
-4. **硬盘防休眠脚本**: 需要单独挂载后台脚本，防止移动硬盘和 NAS 频繁掉盘。
-5. **清洁键盘工具**: 为了擦拭键盘或防止猫咪踏过，还需要单独下载键盘锁软件。
+| 对比维度 | OpenFind（1 个原生 Swift 应用） | 5 款独立软件组合（Spotlight + 剪贴板 + 防休眠 + 脚本） | 付费订阅套件 / 云端启动器 |
+| :--- | :--- | :--- | :--- |
+| **资源占用与体量** | **单个原生进程**（< 10 MB DMG；`mmap` 二进制索引，连续运行 21 小时实测约 274 MB） | 5 个常驻进程各占内存、电量与菜单栏空间 | 笨重的 Electron 或云同步后台，叠加多项订阅费 |
+| **深层文件与正文搜索** | **毫秒级 `mmap` 路径索引** + 穿透代码、PDF、Office、iWork、`.zip`/`.tar.gz` 压缩包与**本机 Vision OCR**（图片/扫描 PDF） | 扫描慢，普遍无法免解压查 ZIP 或识别扫描件文字 | 往往需要另购独立搜索工具，或依赖云端索引 |
+| **剪贴板隐私与安全** | **AES-GCM 加密 SQLite**（`secure_delete=ON`），本机截图 OCR、顺序粘贴栈、自动排除 1Password/钥匙串 | 明文存储或未加密缓存，极易泄露密码与密钥 | 云端同步剪贴板导致敏感内容离开本机 |
+| **防休眠与硬件助手** | **合盖运行（Clamshell）**、14 种自动化触发器、Amphetamine 兼容 AppleScript、外接磁盘助手与键盘锁 | 需额外安装 3 款小工具或维护脆弱脚本 | 通常不包含 |
+| **隐私与许可模式** | **100% 本地优先**，`AGPL-3.0-only` 开源免费，支持**商业双许可** | 闭源工具混杂、更新零散、隐私口径不一 | 持续按月收费且无法审计源码 |
 
-### OpenFind 终极解决方案
-OpenFind 将这 5 大刚需工具集成为一个统一、隐私优先的 macOS 原生应用，内存与 CPU 占用极低。
-
----
-
-## 🆚 痛点对比
-
-| 场景 / 特性 | 5 款独立软件组合 (Spotlight + 剪贴板 + 咖啡因等) | OpenFind 极客方案 🚀 |
-| :--- | :--- | :--- |
-| **系统资源占用** | 🥵 5 个后台进程常驻，各占一份内存与电量。 | 🍃 **单个原生 Swift 引擎**，二进制 `mmap` 索引——连续运行 21 小时实测约 274 MB。 |
-| **文件与内容搜索** | ⏱️ 5~10秒扫描；不支持正则、不支持 ZIP 包内搜索。 | ⚡ **毫秒级极速搜索**，代码/PDF/Word，免解压流式穿透 ZIP。 |
-| **剪贴板历史** | 🔓 明文存储，存在 API Key 和密码泄露安全隐患。 | 🔐 **AES-GCM 加密存储**，Vision OCR 图片识别，顺序粘贴栈与自动隐私忽略。 |
-| **防休眠与合盖运行** | ☕ 手动开关；MacBook 一合盖依然强制休眠断网。 | ☕ **智能防休眠**，支持**合盖保持运行 (Clamshell Mode)** 与条件触发。 |
-| **外接硬盘健康** | 🛑 移动硬盘频繁休眠、卡死 Finder 或自动断开。 | 💾 **外接磁盘助手**：按文件夹显示状态并单次唤醒；可选的高级持续模式仅可能减少部分机械盘的唤醒等待。 |
-| **键盘清理维护** | 🧼 还要再下载一个第三方小工具来锁定键盘。 | 🔒 **快捷键一键锁定键盘**，轻松清洁键帽或防止猫咪踩踏误触。 |
+**什么时候不该选 OpenFind：**
+- **你需要支持 Intel（`x86_64`）Mac、macOS 13 及更早版本、Windows 或 Linux** —— OpenFind 仅面向 macOS 14+ 的 Apple 芯片（`arm64`）Mac。
+- **你需要云端 AI 语义搜索、跨设备云剪贴板同步或海量第三方插件市场** —— OpenFind 坚持本地优先与开箱即用，不做云端账号体系。
+- **你需要零提示的 Apple 公证商业分发包** —— 公开客户包使用 OpenFind 固定自签名证书，首次启动需在“隐私与安全性”点击一次“仍要打开”（团队可自行用 Developer ID 签名公证，或联系商业授权）。
 
 ---
 
-## ✨ 一个 App，5 个创造性的工具
+## 三个决定下载的核心能力
 
-### 1. ⚡ 极速搜索引擎 (文件与全文)
-* **快速搜索**：在同一面板查找应用、文件、系统设置、Safari/Chrome 书签（含 Safari 阅读列表）、已授权的联系人以及即时计算（支持科学函数、幂运算、百分比与十六进制/二进制/八进制/十进制转换），支持中英文与拼音。`⌘1–9` 打开前九项，其余结果可加载更多；底部「搜索模式」可直接选择各类入口。
-* **全量搜索**：保留文件正文、正则、标签、大小、日期、搜索范围、可选右侧高亮预览栏（`⌥⌘P`）和全部结果。快速搜索的 `in 关键词`、`tags 标签` 或 `⌥↩` 可直接转入。
-* **原生文件浏览器（`⇧⌘B`）**：Finder 风格多标签页浏览器，支持图标/列表/分栏/画廊四种视图、侧边栏收藏与挂载卷推出、Quick Look 预览、批量重命名、压缩/解压 ZIP、在终端中打开、文件操作冲突处理以及撤销/重做，并可从搜索结果直接“在文件浏览器中管理”。
-* **瞬时 `mmap` 索引**: 微秒级加载数百万路径，零堆内存开销。
-* **实时 FSEvents 同步**: 自动监听终端变化（如 `git pull` / `touch`），变动实时生效。
-* **深空内容提取**: 深度检索 PDF、Word/Excel、iWork，免解压直接在内存中流式遍历 `.zip` / `.tar.gz` 压缩包。
-* **图片与扫描件正文搜索**：使用 macOS 自带的文字识别，在 PNG、JPEG、HEIC、WebP、TIFF、BMP 图片及 PDF 无文字层页面中检索中英文文字，并显示命中预览。直接使用 `in 关键词` 或 `content:"关键词"`；仅在正文搜索需要时按需识别，无需额外下载 AI 模型，文件在本机处理。当前搜索匹配识别出的文字，不包含画面描述、语义相似或音视频内容检索。
-* **正则、Glob 与快速预览**: 支持 `src/**/*.swift` 与 `regex:^Report-[0-9]+$`，选中按 `Space` 空格键调起原生 Quick Look。
+### 1. 毫秒级深层搜索（含 ZIP 压缩包、图片与扫描 PDF OCR）+ 原生文件浏览器
+- **数百万文件无感检索**：二进制 `mmap` 索引直接映射数百万路径，不撑爆堆内存；配合 `FSEvents` 实时同步，`git pull` 或终端新建文件立刻可查。
+- **免解压穿透文档与本机文字识别**：支持搜索代码、PDF、Word/Excel/PowerPoint、Apple iWork，并在不落盘解压的情况下流式检索 `.zip` / `.tar.gz` 压缩包内容。调用 macOS 原生 Vision 框架按需识别 PNG、JPEG、HEIC、WebP、TIFF、BMP 图片及无文字层扫描 PDF 中的中英文正文——无需下载 AI 模型、不上传云端。*（仅匹配识别出的文字，不包含画面描述、语义检索或音视频内容搜索。）*
+- **极速启动器 + 标签页文件浏览器（`⇧⌘B`）**：快速搜索（`⌃⌥F` 或可选双击 `⌃`）一站直达应用、文件、系统设置、Safari/Chrome 书签与阅读列表、已授权联系人、科学/进制计算，以及直连 **终端.app、Ghostty 1.3+、iTerm2 3+** 执行命令，支持中英文与拼音。命中结果可一键转入内置 Finder 风格文件浏览器（图标/列表/分栏/画廊视图、Quick Look、批量重命名、ZIP 压缩解压、撤销/重做）。
 
-### 2. 📋 加密剪贴板历史与 OCR 识别
-* **加密 SQLite 数据库**: 采用 AES-GCM 加密存储。Apple 签名构建将密钥存于 macOS 钥匙串；自签名本机/客户构建使用仅限当前用户可读（`0600`）的本地密钥文件，避免每次更新反复弹出钥匙串授权提示；剪贴板内容绝不写入日志。
-* **Vision 框架 OCR 文字识别**: 复制任何截图，OpenFind 自动识别图片中的文字并支持搜索。
-* **顺序粘贴栈 (Paste Stack)**: 连续复制 10 条内容，通过快捷键按顺序一次性连续粘贴。
-* **Snippet 片段快捷替换**: 常用文本固定，自动排除 1Password、Keychain 等敏感应用。
-* **唤醒即双栏预览**: 剪贴板历史会同时显示列表和当前项目预览，并记住你调整后的窗口大小。
-* **配置迁移与同步**：在「设置 → 搜索 → 配置与同步」导出、导入可迁移偏好和保存的文本片段，或选择同步文件夹。剪贴板历史、密钥、权限、登录项、文件夹授权和硬盘目标保留在各自 Mac；冲突会保留双方副本，导入后可恢复上一次配置。JSON 包含可读片段，请选择私人文件夹。
+### 2. AES-GCM 加密剪贴板历史与自动截图 OCR
+- **专为常复制密钥的开发者设计**：每条记录均通过 AES-GCM 加密写入加固 SQLite 数据库（开启 `PRAGMA secure_delete=ON` 与 `PRAGMA trusted_schema=OFF`，文件权限 `0600`），剪贴板正文绝不进入日志，自动跳过 1Password、钥匙串等敏感来源。
+- **截图复制即变可搜索文本**：复制任意截图或图片，Vision 框架在本地自动提取文字，日后凭关键词即可找回报错截图或文档片段。
+- **高效回贴且配置可迁移**：呼出即双栏实时预览，内置**顺序粘贴栈（Paste Stack）**与常用**文本片段（Snippets）**；可在“设置 → 搜索 → 配置与同步”导出或通过私人文件夹同步偏好与片段，而剪贴板历史、加密密钥、系统权限与本机磁盘目标严格保留在各自 Mac 上。
 
-### 3. ☕ 智能防休眠与合盖运行 (Clamshell Mode)
-* **系统/屏幕防休眠**: 自定义时长或无限期保持 Mac 处于唤醒状态。
-* **合盖模式 (Clamshell Mode)**: 即使合上 MacBook 屏幕，后台脚本、服务器或编译任务依然持续运行。开关时底层执行 `pmset disablesleep`，macOS 会弹出管理员密码请求。
-* **自动化条件触发**: 依据 14 种条件自动触发防休眠——指定 App 运行、下载进行中、CPU 占用、Wi-Fi/VPN 网络、外接显示器、USB/蓝牙设备、时间表等。
-* **低电量保护**: 当电池电量低于设定阈值时，自动恢复正常休眠以节省电量。
-* **Amphetamine 兼容 AppleScript**: 实现了 Amphetamine 的 AppleScript 命令集，现有防休眠自动化脚本可直接使用（与 Amphetamine 无关联）。
-
-### 4. 💾 外接磁盘助手
-* **按需状态与唤醒**：按文件夹显示连接与可写状态，每个目标可执行一次轻量唤醒，不启动后台循环。
-* **高级持续模式（可选）**：仅在显式开启后按间隔覆盖一个有上限的小标记文件，会增加耗电，不能修复线缆、供电、扩展坞、驱动、网络或固件导致的断连。
-
-### 5. 🔒 一键键盘锁
-* **一键安全清理**: 快捷键瞬间锁定所有键盘输入，方便清理键盘键帽，或防止宠物踏过造成误操作。
-* **识别安全输入状态**: macOS 正在保护安全输入时不会误报“锁定成功”，并会给出清晰提示。
+### 3. 智能合盖防休眠、外接磁盘助手与一键键盘锁
+- **智能防休眠与合盖不中断**：支持定时、无限期、指定 App 运行期间或文件下载期间保持唤醒，内置 **14 种自动化触发条件**（时间表、空闲时长、Wi-Fi、DNS、IP、Cisco AnyConnect VPN、挂载卷、应用、CPU 占用、显示器、蓝牙、音频输出、USB、电池/电源），支持低电量自动恢复休眠与 **Amphetamine 兼容 AppleScript** *（与 Amphetamine 无关联）*。合盖模式通过 `pmset disablesleep` 生效并需管理员授权（支持可选的一次性受限系统规则，绝不保存密码）。
+- **外接磁盘助手**：按文件夹直观展示连接与可写状态，提供单次轻量唤醒，默认绝不启动后台轮询循环。*（可选的高级持续模式仅在手动开启后定时写入有上限的小标记文件，会增加耗电，且不能修复线缆、供电、扩展坞、驱动或固件导致的断连。）*
+- **一键键盘锁（`⌥⌘K`）**：快捷键瞬间拦截键盘输入，安心擦拭键帽或防止宠物误触；自动识别 macOS 安全输入状态，不会在系统拦截按键事件时误报“锁定成功”。
 
 ---
 
-## ⚡ 极简上手 (60 秒)
+## 60 秒极简上手
 
-> **前置要求**：macOS 14.0+ (Sonoma 或更高版本) · Apple 芯片 Mac · 源码构建需 Swift 6.0 / Xcode 16+
+> **前置要求**：macOS 14.0+（Sonoma 或更高版本）· Apple 芯片（`arm64`）Mac · 仅从源码编译或运行 CLI 时需要 Xcode 16+ / Swift 6.0
 
-### 运行 CLI 命令行模式
-```bash
-# 1. 克隆并进入仓库
-git clone https://github.com/GravityPoet/OpenFind.git && cd OpenFind
+### 方式一：安装已签名的 macOS 客户端（推荐）
 
-# 2. 使用 macOS 14+ SDK 编译
-xcrun --sdk macosx swift build
-
-# 3. 瞬时搜索包含 "OpenFind" 的 Swift 代码
-xcrun --sdk macosx swift run OpenFind --search "ext:swift content:OpenFind"
-```
-
-### 通过 Homebrew 安装
-
-```bash
-brew install --cask GravityPoet/tap/openfind
-```
-
-### 安装已签名的 GUI 正式版
-
-1. 从 [最新 GitHub Release](https://github.com/GravityPoet/OpenFind/releases/latest)
-   下载 `OpenFind.dmg` 与 `OpenFind.dmg.sha256`（推荐拖拽安装），或下载
-   `OpenFind.zip` 与 `OpenFind.zip.sha256`。
-2. 将对应的安装包和 checksum 文件放在同一目录并校验下载：
+1. 直接下载最新正式版 **[`OpenFind.dmg`](https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg)**（如需校验完整性，可在 [最新发布页](https://github.com/GravityPoet/OpenFind/releases/latest) 同步下载 `OpenFind.dmg.sha256`）。
+2. 将安装包与校验文件放在同一目录并核对哈希：
 
 ```bash
 shasum -a 256 -c OpenFind.dmg.sha256
-# 如果选择 ZIP，则改为：
-# shasum -a 256 -c OpenFind.zip.sha256
 ```
 
-3. 双击 DMG，把 `OpenFind.app` 拖入 **“应用程序”**；如果使用 ZIP，则双击
-   ZIP 解压后移动 `OpenFind.app`。然后从 **Finder → 应用程序** 打开 OpenFind。
-4. 如果 macOS 拦截首次启动，请关闭提示并打开
-   **“系统设置 → 隐私与安全性”**，在 **“安全性”** 区域点击 OpenFind
-   旁边的 **“仍要打开”**，最后确认 **“打开”**。
+预期输出：
 
-> **“仍要打开”只会在 OpenFind 被拦截过一次后出现，通常只需操作一次。**
-> 如果没有看到，请先从“应用程序”尝试打开一次 OpenFind，再返回“隐私与安全性”。
+```text
+OpenFind.dmg: OK
+```
 
-如需从源码构建，请克隆仓库后运行 `bash Scripts/build_customer_app.sh`；
-维护者可用 `bash Scripts/install_local_app.sh` 原子安装。
+3. 双击打开 `OpenFind.dmg`，将 `OpenFind.app` 拖入 **“应用程序”** 并从 **Finder → 应用程序** 启动。按 `⌃⌥F` 呼出快速搜索，按 `⌃⌥C` 打开加密剪贴板。
+
+> **首次启动若被 macOS 拦截（仅需一次）**：官方客户包采用 OpenFind 固定自签名证书（未经过 Apple 公证）。请关闭弹窗，进入 **“系统设置 → 隐私与安全性 → 安全性”**，点击 OpenFind 旁的 **“仍要打开”** 并确认 **“打开”**。*（该按钮仅在首次启动被拦截一次后出现。）*
+
+### 方式二：从源码运行无界面 CLI 搜索
+
+```bash
+git clone https://github.com/GravityPoet/OpenFind.git && cd OpenFind
+xcrun --sdk macosx swift build
+xcrun --sdk macosx swift run OpenFind --search "ext:swift content:OpenFind" Sources/OpenFind/CLI
+```
+
+预期输出：
+
+```text
+/path/to/OpenFind/Sources/OpenFind/CLI/CLIRunner.swift
+    ↳ /// Usage: OpenFind --search <query> [paths...] [options]
+— 1 result(s) —
+```
 
 ---
 
-## ⚙️ 快捷键与查询命令语法示例
+## 谁最适合立刻换用 OpenFind
+
+- **macOS 研发与运维工程师**：在数百万文件目录里秒搜源码与日志、免解压直查 `.zip`/`.tar.gz` 与扫描 PDF、用 `g 命令` 直连 Ghostty/iTerm2/终端.app 跑脚本，合盖也能安心跑完长编译。
+- **看重数据安全的重度效率用户**：每天高频复制密钥、账单与截图，既要顺手的 OCR 检索和粘贴栈，又拒绝明文落盘与云端上传，想用 1 个原生 App 清空菜单栏。
+- **需要原生引擎的技术团队与商业厂商**：希望先审计高质量 Swift 6 搜索/OCR/剪贴板/电源管理源码，后续通过清晰的**商业双许可**进行闭源集成或专有分发。
+
+---
+
+## 许可与商业授权
+
+OpenFind 采用开源与商业双许可模式：社区版基于 **[`AGPL-3.0-only`](./LICENSE)** 免费开源；需要闭源或专有授权的组织可向项目所有者申请单独的书面**商业许可**。
+
+| 使用场景 / 权益 | 社区开源版（`AGPL-3.0-only`） | 商业许可（独立书面协议） |
+| :--- | :--- | :--- |
+| **个人与企业常规使用** | 遵循 AGPL-3.0 协议免费使用 | 遵循商业授权协议 |
+| **嵌入闭源商业产品** | 需按 AGPL-3.0 开放组合作品源码 | **允许闭源集成**（免除 AGPL 传染义务） |
+| **修改版私有分发 / 托管服务** | 需向交互用户提供对应源码（AGPL 第 13 条） | **可按约定免源码公开** |
+| **OEM / 白标 / 企业私有扩展** | 不在 AGPL 授权范围内 | **可单独协商书面授权** |
+| **知识产权清洁度** | 外部 PR 须签署 CLA 贡献者协议 | CLA 保障双许可权属清晰 |
+
+**[联系获取商业授权](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)**（gravitypoet&#64;icloud.com · GitHub：[@GravityPoet](https://github.com/GravityPoet)）——完整说明见 [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)。
+
+- *法律与授权边界*：仅项目所有者签署的独立书面协议构成商业或商标授权；在签署保密或商业协议前请勿发送机密材料。详见 [LICENSE](./LICENSE)、[CONTRIBUTING.md](./CONTRIBUTING.md)、[CONTRIBUTOR_LICENSE_AGREEMENT.md](./CONTRIBUTOR_LICENSE_AGREEMENT.md) 与 [TRADEMARKS.md](./TRADEMARKS.md)。
+- *隐私与兼容边界*：零遥测、零云端分析；书签、联系人、剪贴板历史、加密密钥与系统权限严格留在本地，不进入配置同步。网页搜索仅在你主动回车后交由浏览器打开，Sparkle 自动更新检查可随时关闭。仅支持运行 macOS 14+ 的 Apple 芯片（`arm64`）Mac。
+
+---
+
+## 进阶参考
+
+<details>
+<summary><strong>快速命令、全量搜索语法、终端直连与快捷键速查</strong></summary>
 
 ```text
 # --- 快速搜索模式（命令后加空格）---
 app Safari             # 只搜索应用；settings 蓝牙 只搜索系统设置
-open Report-*.pdf      # 打开文件；前导空格也可进入文件模式
+open Report-*.pdf      # 打开文件；输入前导空格也可直接筛文件
 find Report            # 在 Finder 中定位
-in 季度预算            # 进入全量搜索的内容检索
-bm Swift               # 书签；contacts 张三 搜索联系人
-recent TextEdit        # 选择应用，查看它的最近文档
-~/Documents/*.pdf      # 当前目录导航与通配符
-calc (2+3)*4           # 计算并按回车复制；普通算式也可直接输入
-define launch          # 本机字典摘要，回车打开系统字典
-web OpenFind           # 选择搜索引擎，回车后才打开网页
-system lock            # 锁屏；system screensaver / sleep
-g pwd                  # 回车后在所选终端中运行命令
+in 季度预算            # 转入全量搜索的正文检索
+bm Swift               # 搜索 Safari/Chrome 书签；contacts 张三 搜索联系人
+recent TextEdit        # 选择应用并查看其最近文档
+~/Documents/*.pdf      # 目录导航与通配符匹配
+calc (2+3)*4           # 科学运算与进制转换（回车复制结果）
+define launch          # 本机词典摘要（回车打开系统词典）
+web OpenFind           # 选择搜索引擎，仅在回车后打开浏览器
+system lock            # 锁屏（需辅助功能权限）；screensaver / sleep
+g pwd                  # 在选定的终端中直接执行命令
 
-# --- 全量搜索语法示例 ---
+# --- 全量搜索语法 ---
 *.pdf briefing          # 文件名包含 briefing 的 PDF
-type:code openfind      # 包含 openfind 的代码文件
+type:code openfind      # 匹配 openfind 的源码文件
 regex:^Report-[0-9]+$   # 正则匹配文件名
-content:"API_SECRET"    # 深层全文检索（支持代码、PDF 及 ZIP 包内）
-in:~/Projects   # 在指定目录下递归搜索
-tag:Project;Important  # Finder 标签过滤
-size:>10mb dm:today     # 按大小与修改 (dm:) / 创建 (dc:) 日期过滤
-report AND NOT draft    # 布尔运算符：AND / OR / NOT
+content:"API_SECRET"    # 深层全文检索（代码、PDF、图片及压缩包内）
+in:~/Projects           # 限定指定目录递归搜索
+tag:Project;Important   # Finder 标签筛选
+size:>10mb dm:today     # 文件大小与修改（dm:）/ 创建（dc:）日期筛选
+report AND NOT draft    # 布尔运算：AND / OR / NOT
 
-# --- 快捷键 ---
-⌃⌥F                     # 快速搜索应用、文件和文件夹
-⌃ ⌃                    # 可在“设置 → 搜索 → 触发方式”中改为连按两次 Control
-⌘1…9                   # 直接打开对应快捷结果
-⌘↩                     # 在 Finder 中显示选中的结果
-⌥↩                     # 从快速搜索进入全量搜索
-Tab / →                # 进入选中目录，或查看选中应用的最近文档
-⇧Tab / ⌘←              # 返回上层
-⌘Y（快速搜索）          # 预览当前文件；↑↓ 选择结果后也可按空格
-Space (全量搜索结果)     # 调起原生 Quick Look 快速预览
+# --- 常用快捷键 ---
+⌃⌥F                     # 快速搜索（可在“设置 → 搜索 → 触发方式”改为连按两次 ⌃）
+⌃⌥C                     # 加密剪贴板历史
+⌃⌥A                     # 防休眠开关
+⇧⌘B                     # 原生标签页文件浏览器
+⌥⌘K                     # 一键键盘锁
+⌘1…9                    # 直接打开第 1–9 项快捷结果
+⌘↩ / ⌥↩                # 在 Finder 显示 / 从快速搜索转入全量搜索
+⌥⌘P                     # 开关全量搜索右侧预览栏
+Tab / →  ·  ⇧Tab / ⌘←   # 进入文件夹或应用最近文档 · 返回上层
+⌘Y / Space              # 快速搜索预览 / 全量搜索原生 Quick Look
 ```
 
-联系人首次使用需在 `contacts ` 模式授权；Safari 书签和部分最近文档需要完全磁盘访问权限。最近文档取决于应用是否向 macOS 保存记录，不会把“该应用能打开的文件”冒充为最近使用的文档。锁屏需要辅助功能权限。
+**权限与终端说明**：首次使用 `contacts ` 会申请通讯录权限；Safari 书签与部分最近文档需完全磁盘访问权限；锁屏需辅助功能权限。终端前缀默认为 `g`（可在 **设置 → 搜索 → 在终端中运行** 改为任意英文字母），直接调用 **终端.app**、**Ghostty 1.3+** 与 **iTerm2 3+** 的原生脚本接口，不依赖 `.command` 文件关联，且 OpenFind 不保存你的命令历史；指定工作目录可用 `g cd /目标目录 && 命令`。
 
-终端命令前缀默认是 `g`，可在“设置 → 搜索 → 在终端中运行”中选择终端并改为任一英文字母。空搜索框会显示当前字母的可点击提示，点击后自动填入前缀并把光标放在空格后。新安装默认使用终端.app，升级会保留原选择及旧版系统文件关联兼容方式；设置会列出本机已安装的直连接口，例如终端.app、Ghostty 和 iTerm2。选择一次后，OpenFind 通过所选终端的原生脚本接口发送命令，不依赖 `.command` 文件关联或中转辅助程序。可点击“测试运行”确认执行和首次自动化授权；Ghostty 要求 1.3 或更新版本，iTerm2 要求 3 或更新版本。命令沿用所选终端的新窗口或新标签页规则；需要指定目录时输入 `g cd /目标目录 && 命令`。OpenFind 不保存命令历史，所选终端的 shell 历史仍按你的 shell 设置处理。
+</details>
 
----
+<details>
+<summary><strong>CLI 命令行参数、源码打包与 Developer ID 公证</strong></summary>
 
-## 🏗️ 架构与隐私保障
+来自 `CLIRunner.swift` 的实测参数列表：
 
-OpenFind 使用 **Swift 6 & SwiftUI** 构建，严格遵循隐私第一原则：
-* **本地检索**：零追踪、零云端分析；书签、联系人和最近文档只在本机读取，不进入配置同步。网页搜索仅在你选中并打开后交给浏览器；Sparkle 更新检查可关闭。
-* **单向数据流架构**: `Views -> State -> Engine -> Models` 清晰分离。
-* **进程隔离提取**: 压缩包解压与文本提取在隔离的辅助进程中进行，并受输出量与时限约束。
+```text
+Usage: OpenFind --search <query> [paths...] [options]
+  --content      搜索文件内容（默认只搜文件名）
+  --both         同时匹配文件名或文件内容
+  --regex        正则表达式匹配
+  --wildcard     通配符匹配 (* ?)
+  --word         全词匹配
+  --fuzzy        模糊文件名匹配
+  --case         区分大小写
+  --hidden       包含隐藏文件（默认）
+  --no-hidden    排除隐藏文件
+  --packages     搜索 .app / .bundle 包内部（默认）
+  --no-packages  排除包内部
+  --deep         将缓存/日志/系统目录纳入索引
+  --refresh      搜索前强制重建索引
+  --timing       向 stderr 输出刷新/搜索/落盘耗时
+  -h, --help     显示帮助并退出
+```
 
----
-
-## 📦 打包与签名
-
-官方 v1.1.8 客户包为原生 `arm64`，并使用 OpenFind 固定客户
-证书签名。该版本尚未经过 Apple 公证，首次启动按上方说明放行属于预期流程。
+从源码构建客户端或使用你自己的 Apple Developer ID 进行签名与公证：
 
 ```bash
-# 固定客户证书发布构建
+# 构建原生 arm64 客户安装包（ZIP + DMG）
 bash Scripts/build_customer_app.sh
 
-# 维护者可选：Developer ID 签名与 Apple 公证
+# 维护者本机原子安装
+bash Scripts/install_local_app.sh
+
+# 可选：使用 Apple Developer ID 签名并公证
 SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
   NOTARIZE=1 \
   NOTARY_PROFILE="openfind-notary" \
   bash Scripts/build_app.sh
 ```
 
+</details>
+
+<details>
+<summary><strong>架构设计与本地安全机制</strong></summary>
+
+- **单向数据流架构**：基于 Swift 6 与 SwiftUI 构建，清晰划分 `Views -> State -> Engine -> Models`，并拆分独立的 `OpenFindBrowser` 模块实现 Finder 风格文件浏览器。
+- **进程隔离正文提取**：压缩包目录遍历与流式提取（`bsdtar`、`gzip`、`bzip2`）及结构化回退路径运行在受限辅助进程（`LimitedProcess`）中，强制执行字节上限与 15 秒超时限制。
+- **加固剪贴板密钥机制**：Apple Developer ID 签名版本将 AES-GCM 密钥存于 macOS 钥匙串；自签名客户构建使用位于 `0700` 目录内的用户独占（`0600`）本地密钥文件，避免每次版本更新反复弹出钥匙串授权提示。
+
+</details>
+
 ---
 
-## ⚖️ 许可与商业授权
-
-OpenFind 社区版基于 **[AGPL-3.0 License](./LICENSE)** 协议开源。
-
-- **开源免费使用**：任何个人和企业均可按照 AGPL-3.0 协议规定**免费使用与分发**。
-- **商业免开源许可**：如果您或您的企业需要将本软件**闭源集成、免除 AGPL-3.0 开源义务或获取专有再分发权**，请联系我们购买 [商业许可 (Commercial Dual-License)](mailto:gravitypoet&#64;icloud.com)。详见 [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)。
-- **贡献者协议 (CLA)**：为了维护双重许可的合法性，所有外部 PR 提交前均须签署 CLA。详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
-- **商标声明**：详见 [TRADEMARKS.md](./TRADEMARKS.md)。
+<p align="center">
+  <strong>准备好用 1 个原生 Swift 引擎替代 5 款后台 Mac 工具了吗？</strong><br />
+  <a href="https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg"><strong>立即下载 OpenFind（macOS Apple 芯片 .dmg）</strong></a>
+  &nbsp;·&nbsp;
+  <a href="mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry">商业授权咨询</a>
+</p>
