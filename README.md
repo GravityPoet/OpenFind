@@ -6,7 +6,7 @@
 
 <h1>OpenFind</h1>
 
-<p><strong>One native Swift 6 utility for macOS Apple Silicon that replaces 5 background Mac apps — instant file/ZIP/OCR search, tabbed file browser, AES-GCM OCR clipboard, lid-closed keep-awake, external disk assistant, and keyboard lock in a single local-only process.</strong></p>
+<p><strong>One fast, private Mac app that replaces 5 everyday tools — instantly find files and text inside screenshots, PDFs &amp; ZIPs, keep a private encrypted clipboard history, keep your Mac awake with the lid closed, wake external drives, and lock your keyboard to clean it.</strong></p>
 
 <p>
   <a href="https://github.com/GravityPoet/OpenFind/releases/latest"><img src="https://img.shields.io/github/v/release/GravityPoet/OpenFind?display_name=tag&style=flat-square&color=0071e3" alt="Latest Release" /></a>
@@ -59,17 +59,17 @@ Measured, not promised — one resident process holding **274.3 MB** in Activity
 
 ## Three Killer Capabilities
 
-### 1. Search Everything — Including Inside Archives, Scanned PDFs & Screenshots — Plus a Tabbed File Browser
+### 1. Find Any File — Even Text Inside Screenshots, Scanned PDFs &amp; ZIPs — Plus a Built-In File Manager
 - **Instant path search at million-file scale**: Memory-mapped (`mmap`) binary index loads millions of paths without heap blowup and stays live via `FSEvents` as `git pull` or terminal scripts change files.
 - **No-extract deep content & local OCR**: Search inside source code, PDFs, Word/Excel/PowerPoint, Apple iWork, and stream inside `.zip` / `.tar.gz` archives without writing temp files to disk. On-device macOS Vision OCR finds English and Chinese text in PNG, JPEG, HEIC, WebP, TIFF, BMP images and scanned PDF pages — no AI model downloads and no cloud uploads. *(Searches recognized words only; no semantic/embedding or audio/video search.)*
 - **Launcher + Finder-style File Browser (`⇧⌘B`)**: Quick Search (`⌃⌥F` or double-tap `⌃`) launches apps, files, System Settings, Safari/Chrome bookmarks, authorized contacts, scientific/hex/binary calculations, and direct commands in **Terminal.app, Ghostty 1.3+, or iTerm2 3+**. Jump straight from results into the built-in tabbed File Browser with Icons/List/Columns/Gallery views, Quick Look, batch rename, ZIP compress/extract, and undo/redo.
 
-### 2. AES-GCM Encrypted Clipboard History with Automatic Screenshot OCR
+### 2. Private Encrypted Clipboard That Reads Text from Your Screenshots
 - **Built for developers who copy secrets**: Every record is encrypted with AES-GCM inside a hardened SQLite store (`PRAGMA secure_delete=ON`, `PRAGMA trusted_schema=OFF`, `0600` file permissions) and clipboard payloads never enter logs. Automatically skips 1Password, Keychain, and sensitive pasteboard types.
 - **Turn screenshots into searchable text**: Copy any screenshot or image and Apple Vision extracts its text locally so you can find it later from history.
 - **Faster daily pasting, zero cloud lock-in**: Opens with an immediate two-column preview, supports sequential **Paste Stack** and pinned **Snippets**, and exports portable preferences/snippets via JSON or a private sync folder while keeping clipboard history, keys, and permissions strictly on each Mac.
 
-### 3. Automated Keep-Awake (Clamshell), External Disk Assistant & Keyboard Lock
+### 3. Keep Your Mac Awake (Even Lid-Closed), Wake External Drives &amp; Lock Your Keyboard
 - **Smart Keep-Awake & Lid-Closed Mode**: Run timed, indefinite, while-app-runs, or while-downloading sessions backed by **14 automated trigger conditions** (schedule, idle time, Wi-Fi, DNS, IP, Cisco AnyConnect VPN, mounted volume, running app, CPU usage, displays, Bluetooth, audio output, USB, battery/power), low-battery auto-restore, and **Amphetamine-compatible AppleScript** *(unaffiliated with Amphetamine)*. Clamshell mode toggles `pmset disablesleep` with administrator authorization (or an optional one-time restricted rule that never stores passwords).
 - **External Disk Assistant**: Displays per-folder connection and writability status with an on-demand one-time wake that never spins a background loop. *(An optional bounded continuous mode exists for spinning drives, uses extra power, and cannot fix hardware, cable, dock, driver, or firmware disconnects.)*
 - **Instant Keyboard Lock (`⌥⌘K`)**: Freeze all keyboard input in one shortcut to wipe keycaps or stop pet accidents, with macOS Secure Input detection so it never reports a false lock.
@@ -81,6 +81,14 @@ Measured, not promised — one resident process holding **274.3 MB** in Activity
 > **Prerequisites**: macOS 14.0+ (Sonoma or later) · Apple silicon (`arm64`) Mac · Xcode 16+ / Swift 6.0 only if building or running CLI from source
 
 ### Option A: Install the Signed macOS App (Recommended)
+
+**Install with Homebrew (Apple Silicon):**
+
+```bash
+brew install --cask GravityPoet/tap/openfind
+```
+
+**Or install manually from the DMG:**
 
 1. Download **`OpenFind.dmg`** directly from the [latest release download](https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg) (and optionally grab `OpenFind.dmg.sha256` from the [release page](https://github.com/GravityPoet/OpenFind/releases/latest) to verify integrity).
 2. Verify the download checksum in the same folder:
@@ -137,7 +145,7 @@ OpenFind uses a dual-licensing model: free and open source under **[`AGPL-3.0-on
 | **OEM, White-Label & Private Extensions** | Not permitted under AGPL-only terms | **Available** by written agreement |
 | **IP & Contribution Cleanliness** | All external PRs require accepted CLA | Clean dual-license rights backed by CLA |
 
-**[Request a Commercial License](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)** (gravitypoet&#64;icloud.com · GitHub: [@GravityPoet](https://github.com/GravityPoet)) — full policy in [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md).
+**[Request a Commercial License](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)** (gravitypoet&#64;icloud.com · GitHub: [@GravityPoet](https://github.com/GravityPoet)) · Questions, workflows, or team evaluation? Join **[GitHub Discussions](https://github.com/GravityPoet/OpenFind/discussions)** — full policy in [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md).
 
 - *Legal boundaries*: Only a separate written agreement signed by the project owner grants commercial or trademark rights; do not send confidential materials before an NDA or agreement is in place. See [LICENSE](./LICENSE), [CONTRIBUTING.md](./CONTRIBUTING.md), [CONTRIBUTOR_LICENSE_AGREEMENT.md](./CONTRIBUTOR_LICENSE_AGREEMENT.md), and [TRADEMARKS.md](./TRADEMARKS.md).
 - *Privacy & platform boundaries*: Zero telemetry or cloud analytics. Bookmarks, contacts, clipboard history, encryption keys, and permissions remain strictly local and are excluded from configuration sync. Web search reaches your browser only when explicitly triggered, and Sparkle update checks can be disabled. Requires macOS 14+ on Apple silicon (`arm64`).
@@ -245,8 +253,10 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 ---
 
 <p align="center">
-  <strong>Ready to replace 5 background Mac apps with one native Swift engine?</strong><br />
+  <strong>Ready to replace 5 separate Mac apps with one fast, private tool?</strong><br />
   <a href="https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg"><strong>Download OpenFind for macOS (Apple Silicon .dmg)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/GravityPoet/OpenFind/discussions">GitHub Discussions</a>
   &nbsp;·&nbsp;
   <a href="mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry">Request a Commercial License</a>
 </p>

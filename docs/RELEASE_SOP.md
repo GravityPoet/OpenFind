@@ -197,6 +197,33 @@ Run every command from the repository root.
    README, documentation, or Release body. Do not upload screenshots as
    downloadable Release assets.
 
+9. Update the Homebrew Cask in `GravityPoet/homebrew-tap` (`Casks/openfind.rb`)
+   immediately after the public GitHub Release finishes so `brew install --cask
+   GravityPoet/tap/openfind` never trails behind the latest release:
+
+   ```bash
+   ZIP_SHA256="$(curl -fsSL \
+     "https://github.com/GravityPoet/OpenFind/releases/download/${TAG}/OpenFind.zip.sha256" \
+     | awk '{print $1}')"
+   test "${#ZIP_SHA256}" -eq 64
+   ```
+
+   Update `version` to `"${APP_VERSION}"` and `sha256` to `"${ZIP_SHA256}"` in
+   `Casks/openfind.rb`, preserving Homebrew 7 stanza order (`auto_updates true`,
+   `depends_on arch: :arm64`, `depends_on macos: :sonoma`). Verify syntax and
+   push to `GravityPoet/homebrew-tap` `main`, then wait for its `brew test-bot`
+   workflow to pass:
+
+   ```bash
+   TAP="/opt/homebrew/Library/Taps/gravitypoet/homebrew-tap"
+   ruby -c "${TAP}/Casks/openfind.rb"
+   HOMEBREW_NO_AUTO_UPDATE=1 brew info --cask GravityPoet/tap/openfind
+   git -C "${TAP}" add -- Casks/openfind.rb
+   git -C "${TAP}" commit -m "openfind: bump to ${APP_VERSION} (arm64-only)"
+   git -C "${TAP}" -c credential.helper='!gh auth git-credential' push origin main
+   gh run list -R GravityPoet/homebrew-tap --limit 1
+   ```
+
 ## [B] Acceptance
 
 Direct terminal automation uses the installed `OpenFind` executable in one-shot
@@ -246,6 +273,9 @@ The release is complete only when all of these checks pass:
 - `appcast.xml` points at the public ZIP and contains the expected Sparkle
   signature and version, plus `<sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>`
   for the native Apple-silicon-only release.
+- `GravityPoet/homebrew-tap` (`Casks/openfind.rb`) is bumped to the released
+  version and published `OpenFind.zip` SHA-256, keeps `depends_on arch: :arm64`
+  and `depends_on macos: :sonoma`, and passes `brew test-bot`.
 
 ## [C] Fuses
 

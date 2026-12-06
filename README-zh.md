@@ -6,7 +6,7 @@
 
 <h1>OpenFind</h1>
 
-<p><strong>专为 Apple 芯片 Mac 打造的原生 Swift 6 全能效率引擎：1 个本地进程替代 5 款常驻后台工具——毫秒级文件/ZIP/OCR 搜索、标签页文件浏览器、AES-GCM 加密 OCR 剪贴板、合盖防休眠、外接磁盘助手与一键键盘锁。</strong></p>
+<p><strong>1 个轻量、私密的 Mac 应用，替代 5 款日常工具——秒找文件以及截图、PDF、压缩包里的文字，加密保存剪贴板历史，合上电脑盖也能保持运行，按需唤醒外接硬盘，还能一键锁键盘安心擦拭。</strong></p>
 
 <p>
   <a href="https://github.com/GravityPoet/OpenFind/releases/latest"><img src="https://img.shields.io/github/v/release/GravityPoet/OpenFind?display_name=tag&style=flat-square&color=0071e3" alt="最新发布版本" /></a>
@@ -59,17 +59,17 @@
 
 ## 三个决定下载的核心能力
 
-### 1. 毫秒级深层搜索（含 ZIP 压缩包、图片与扫描 PDF OCR）+ 原生文件浏览器
+### 1. 秒找文件和正文——连截图、扫描 PDF 和 ZIP 压缩包里的字也能直接搜
 - **数百万文件无感检索**：二进制 `mmap` 索引直接映射数百万路径，不撑爆堆内存；配合 `FSEvents` 实时同步，`git pull` 或终端新建文件立刻可查。
 - **免解压穿透文档与本机文字识别**：支持搜索代码、PDF、Word/Excel/PowerPoint、Apple iWork，并在不落盘解压的情况下流式检索 `.zip` / `.tar.gz` 压缩包内容。调用 macOS 原生 Vision 框架按需识别 PNG、JPEG、HEIC、WebP、TIFF、BMP 图片及无文字层扫描 PDF 中的中英文正文——无需下载 AI 模型、不上传云端。*（仅匹配识别出的文字，不包含画面描述、语义检索或音视频内容搜索。）*
 - **极速启动器 + 标签页文件浏览器（`⇧⌘B`）**：快速搜索（`⌃⌥F` 或可选双击 `⌃`）一站直达应用、文件、系统设置、Safari/Chrome 书签与阅读列表、已授权联系人、科学/进制计算，以及直连 **终端.app、Ghostty 1.3+、iTerm2 3+** 执行命令，支持中英文与拼音。命中结果可一键转入内置 Finder 风格文件浏览器（图标/列表/分栏/画廊视图、Quick Look、批量重命名、ZIP 压缩解压、撤销/重做）。
 
-### 2. AES-GCM 加密剪贴板历史与自动截图 OCR
+### 2. 加密剪贴板历史：密码更安全，截图复制就能搜文字
 - **专为常复制密钥的开发者设计**：每条记录均通过 AES-GCM 加密写入加固 SQLite 数据库（开启 `PRAGMA secure_delete=ON` 与 `PRAGMA trusted_schema=OFF`，文件权限 `0600`），剪贴板正文绝不进入日志，自动跳过 1Password、钥匙串等敏感来源。
 - **截图复制即变可搜索文本**：复制任意截图或图片，Vision 框架在本地自动提取文字，日后凭关键词即可找回报错截图或文档片段。
 - **高效回贴且配置可迁移**：呼出即双栏实时预览，内置**顺序粘贴栈（Paste Stack）**与常用**文本片段（Snippets）**；可在“设置 → 搜索 → 配置与同步”导出或通过私人文件夹同步偏好与片段，而剪贴板历史、加密密钥、系统权限与本机磁盘目标严格保留在各自 Mac 上。
 
-### 3. 智能合盖防休眠、外接磁盘助手与一键键盘锁
+### 3. 合盖不休眠、按需唤醒外接硬盘、一键锁键盘
 - **智能防休眠与合盖不中断**：支持定时、无限期、指定 App 运行期间或文件下载期间保持唤醒，内置 **14 种自动化触发条件**（时间表、空闲时长、Wi-Fi、DNS、IP、Cisco AnyConnect VPN、挂载卷、应用、CPU 占用、显示器、蓝牙、音频输出、USB、电池/电源），支持低电量自动恢复休眠与 **Amphetamine 兼容 AppleScript** *（与 Amphetamine 无关联）*。合盖模式通过 `pmset disablesleep` 生效并需管理员授权（支持可选的一次性受限系统规则，绝不保存密码）。
 - **外接磁盘助手**：按文件夹直观展示连接与可写状态，提供单次轻量唤醒，默认绝不启动后台轮询循环。*（可选的高级持续模式仅在手动开启后定时写入有上限的小标记文件，会增加耗电，且不能修复线缆、供电、扩展坞、驱动或固件导致的断连。）*
 - **一键键盘锁（`⌥⌘K`）**：快捷键瞬间拦截键盘输入，安心擦拭键帽或防止宠物误触；自动识别 macOS 安全输入状态，不会在系统拦截按键事件时误报“锁定成功”。
@@ -81,6 +81,14 @@
 > **前置要求**：macOS 14.0+（Sonoma 或更高版本）· Apple 芯片（`arm64`）Mac · 仅从源码编译或运行 CLI 时需要 Xcode 16+ / Swift 6.0
 
 ### 方式一：安装已签名的 macOS 客户端（推荐）
+
+**通过 Homebrew 一键安装（Apple 芯片）：**
+
+```bash
+brew install --cask GravityPoet/tap/openfind
+```
+
+**或手动下载 DMG 安装：**
 
 1. 直接下载最新正式版 **[`OpenFind.dmg`](https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg)**（如需校验完整性，可在 [最新发布页](https://github.com/GravityPoet/OpenFind/releases/latest) 同步下载 `OpenFind.dmg.sha256`）。
 2. 将安装包与校验文件放在同一目录并核对哈希：
@@ -137,7 +145,7 @@ OpenFind 采用开源与商业双许可模式：社区版基于 **[`AGPL-3.0-onl
 | **OEM / 白标 / 企业私有扩展** | 不在 AGPL 授权范围内 | **可单独协商书面授权** |
 | **知识产权清洁度** | 外部 PR 须签署 CLA 贡献者协议 | CLA 保障双许可权属清晰 |
 
-**[联系获取商业授权](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)**（gravitypoet&#64;icloud.com · GitHub：[@GravityPoet](https://github.com/GravityPoet)）——完整说明见 [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)。
+**[联系获取商业授权](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)**（gravitypoet&#64;icloud.com · GitHub：[@GravityPoet](https://github.com/GravityPoet)） · 使用交流、场景建议或团队评估欢迎前往 **[GitHub Discussions](https://github.com/GravityPoet/OpenFind/discussions)** ——完整说明见 [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)。
 
 - *法律与授权边界*：仅项目所有者签署的独立书面协议构成商业或商标授权；在签署保密或商业协议前请勿发送机密材料。详见 [LICENSE](./LICENSE)、[CONTRIBUTING.md](./CONTRIBUTING.md)、[CONTRIBUTOR_LICENSE_AGREEMENT.md](./CONTRIBUTOR_LICENSE_AGREEMENT.md) 与 [TRADEMARKS.md](./TRADEMARKS.md)。
 - *隐私与兼容边界*：零遥测、零云端分析；书签、联系人、剪贴板历史、加密密钥与系统权限严格留在本地，不进入配置同步。网页搜索仅在你主动回车后交由浏览器打开，Sparkle 自动更新检查可随时关闭。仅支持运行 macOS 14+ 的 Apple 芯片（`arm64`）Mac。
@@ -245,8 +253,10 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 ---
 
 <p align="center">
-  <strong>准备好用 1 个原生 Swift 引擎替代 5 款后台 Mac 工具了吗？</strong><br />
+  <strong>准备好用 1 个轻量、私密的 Mac 应用替代 5 款日常工具了吗？</strong><br />
   <a href="https://github.com/GravityPoet/OpenFind/releases/latest/download/OpenFind.dmg"><strong>立即下载 OpenFind（macOS Apple 芯片 .dmg）</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/GravityPoet/OpenFind/discussions">GitHub Discussions</a>
   &nbsp;·&nbsp;
   <a href="mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry">商业授权咨询</a>
 </p>
