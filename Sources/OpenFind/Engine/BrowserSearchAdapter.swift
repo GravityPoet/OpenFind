@@ -2,8 +2,11 @@ import Foundation
 import OpenFindBrowser
 
 enum BrowserSearchAdapter {
-    static func search(_ request: BrowserSearchRequest) async throws -> OpenFindBrowser.Reply {
-        let store = SearchIndexStore.shared
+    static func search(
+        _ request: BrowserSearchRequest,
+        store: SearchIndexStore = .shared,
+        scopes overrideScopes: [URL]? = nil
+    ) async throws -> OpenFindBrowser.Reply {
         if request.isStatus {
             let stats = await store.stats()
             return OpenFindBrowser.Reply(ok: true, entries: stats.indexedItems,
@@ -21,8 +24,32 @@ enum BrowserSearchAdapter {
             let escaped = scope.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
             options.query += " in:\"" + escaped + "\""
         }
-        let compiled = try SearchQueryPlan.parse(options.query).compile(options: options)
-        let scopes = await MainActor.run { AppDelegate.shared?.viewModel.scopes ?? [SearchScopes.wholeMacURL] }
+        let compiled: CompiledSearchQuery
+        do {
+            compiled = try SearchQueryPlan.parse(options.query).compile(options: options)
+        } catch {
+            return OpenFindBrowser.Reply(ok: false, error: L("Invalid search expression"))
+        }
+        let scopes: [URL]
+        if let overrideScopes {
+            scopes = overrideScopes
+        } else {
+            scopes = await MainActor.run {
+                if let viewModel = AppDelegate.shared?.viewModel {
+                    viewModel.resumeFromBackground()
+                    return viewModel.scopes
+                }
+                return [SearchScopes.wholeMacURL]
+            }
+        }
+        let stats = await store.stats()
+        if stats.indexedItems == 0 && !stats.isIndexing {
+            _ = await store.snapshot(
+                for: scopes,
+                deepIndex: options.deepIndex,
+                hasFullDiskAccess: SearchPermissions.hasFullDiskAccess()
+            )
+        }
         var rows: [SearchResult] = []
         if !compiled.shouldRunContentBranch(options: options),
            let snapshot = await SearchEngine.nameResultSnapshot(scopes: scopes, options: options, store: store) {

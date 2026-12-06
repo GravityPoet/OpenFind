@@ -17,6 +17,32 @@ struct VisualRegressionTests {
         try await assertSnapshot(interfaceSize: .compact, name: "first-run-compact")
     }
 
+    @Test func darkModeAndPreviewInspectorRenderCleanly() async throws {
+        let lightData = try await renderSnapshot(interfaceSize: .standard)
+        let darkData = try await renderDarkSnapshot(interfaceSize: .standard)
+        let lightPixels = try rgbaPixels(lightData)
+        let darkPixels = try rgbaPixels(darkData)
+        #expect(lightPixels.width == darkPixels.width)
+        #expect(lightPixels.height == darkPixels.height)
+        #expect(averageLuminance(lightPixels) > averageLuminance(darkPixels) + 0.15)
+
+        let sampleResult = SearchResult(
+            name: "Architecture.md",
+            path: "/fixtures/Documents/Architecture.md",
+            isDirectory: false,
+            size: 12_400,
+            modified: Date(timeIntervalSince1970: 1_750_000_000),
+            created: Date(timeIntervalSince1970: 1_740_000_000),
+            matchedContent: true,
+            contentPreview: "OpenFind preview inspector highlights matching terms."
+        )
+        for isDark in [false, true] {
+            let previewData = try await renderPreviewInspector(result: sampleResult, dark: isDark)
+            let pixels = try rgbaPixels(previewData)
+            #expect(pixels.width >= 300 && pixels.height >= 480)
+        }
+    }
+
     private func assertSnapshot(
         interfaceSize: OpenFindInterfaceSize,
         name: String
@@ -70,7 +96,55 @@ struct VisualRegressionTests {
         .background(Color(nsColor: .windowBackgroundColor))
         .environment(\.colorScheme, .light)
 
-        return try render(view, size: size)
+        return try render(view, size: size, appearanceName: .aqua)
+    }
+
+    @MainActor
+    private func renderDarkSnapshot(interfaceSize: OpenFindInterfaceSize) throws -> Data {
+        let scale = interfaceSize.scale
+        let size = CGSize(width: 620 * scale, height: 510 * scale)
+        let view = FirstRunGuideView(
+            capabilities: Self.fixtureCapabilities,
+            copy: Self.fixtureCopy,
+            onStartSearching: {},
+            onOpenSettings: {},
+            onDismiss: {}
+        )
+        .openFindInterfaceSizing(interfaceSize)
+        .frame(width: size.width, height: size.height, alignment: .top)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .environment(\.colorScheme, .dark)
+
+        return try render(view, size: size, appearanceName: .darkAqua)
+    }
+
+    @MainActor
+    private func renderPreviewInspector(result: SearchResult, dark: Bool) throws -> Data {
+        let size = CGSize(width: 320, height: 500)
+        let view = SearchResultPreviewPane(
+            result: result,
+            selectedCount: 1,
+            query: "preview inspector",
+            metadataAvailable: true,
+            onQuickLook: { _ in }
+        )
+        .openFindInterfaceSizing(.standard)
+        .frame(width: size.width, height: size.height)
+        .environment(\.colorScheme, dark ? .dark : .light)
+
+        return try render(view, size: size, appearanceName: dark ? .darkAqua : .aqua)
+    }
+
+    private func averageLuminance(_ pixels: SnapshotPixels) -> Double {
+        let count = max(1, pixels.width * pixels.height)
+        var total = 0.0
+        for index in stride(from: 0, to: pixels.bytes.count, by: 4) {
+            let r = Double(pixels.bytes[index]) / 255.0
+            let g = Double(pixels.bytes[index + 1]) / 255.0
+            let b = Double(pixels.bytes[index + 2]) / 255.0
+            total += 0.2126 * r + 0.7152 * g + 0.0722 * b
+        }
+        return total / Double(count)
     }
 
     private var baselineDirectory: URL {
@@ -80,9 +154,13 @@ struct VisualRegressionTests {
     }
 
     @MainActor
-    private func render<V: View>(_ view: V, size: CGSize) throws -> Data {
+    private func render<V: View>(
+        _ view: V,
+        size: CGSize,
+        appearanceName: NSAppearance.Name = .aqua
+    ) throws -> Data {
         let hostingView = NSHostingView(rootView: view)
-        hostingView.appearance = NSAppearance(named: .aqua)
+        hostingView.appearance = NSAppearance(named: appearanceName)
         hostingView.frame = NSRect(origin: .zero, size: size)
         hostingView.layoutSubtreeIfNeeded()
         hostingView.displayIfNeeded()

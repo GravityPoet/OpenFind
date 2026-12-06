@@ -1092,3 +1092,20 @@
 "File Browser" = "File Browser";
 
 "Manage in File Browser" = "Manage in File Browser";
+
+"Searching..." = "Searching...";
+
+"Quick Search Transfer Format" = "%@: %@";
+
+"Toggle Preview Pane" = "Toggle Preview Pane";
+"No Selection" = "No Selection";
+"Select a search result to inspect details and matching text." = "Select a search result to inspect details and matching text.";
+"%lld items selected" = "%lld items selected";
+"Content Preview" = "Content Preview";
+"Kind" = "Kind";
+"Tags" = "Tags";
+"Report Issue / Feedback..." = "Report Issue / Feedback...";
+"Configuration Sync" = "Configuration Sync";
+"Search Settings" = "Search Settings";
+"No matching settings" = "No matching settings";
+"File unavailable" = "File unavailable";

@@ -101,8 +101,8 @@ final class ConfigurationSyncController {
         guard let url = syncURL else { return }
         let local = try transfer.snapshot()
         if baseline == nil, let data = try await ConfigurationFile.read(baselineURL), !data.isEmpty {
-            let state = try JSONDecoder().decode(ConfigurationSyncBaseline.self, from: data)
-            if state.folderPath == folder?.standardizedFileURL.path {
+            if let state = try? JSONDecoder().decode(ConfigurationSyncBaseline.self, from: data),
+               state.folderPath == folder?.standardizedFileURL.path {
                 baseline = state.local
                 remoteBaseline = state.remote
                 remoteVersion = state.version

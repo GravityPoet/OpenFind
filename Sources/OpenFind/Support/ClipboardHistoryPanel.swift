@@ -5,7 +5,7 @@ import Carbon
 final class ClipboardHistoryPanel: NSPanel {
     var onToggleActions: (() -> Void)?
     var onSaveForReuse: (() -> Void)?
-    var onUndo: (() -> Void)?
+    var onUndo: (() -> Bool)?
     var onClose: (() -> Void)?
 
     // A clipboard palette must be able to receive search input even when the
@@ -39,8 +39,7 @@ final class ClipboardHistoryPanel: NSPanel {
             onSaveForReuse?()
             return true
         case kVK_ANSI_Z:
-            onUndo?()
-            return true
+            return onUndo?() == true
         default:
             return false
         }

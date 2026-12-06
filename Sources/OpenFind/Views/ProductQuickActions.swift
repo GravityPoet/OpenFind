@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProductQuickActions: View {
     let onShowClipboardHistory: () -> Void
+    var onShowFileBrowser: () -> Void = { FileBrowserController.shared.show() }
     let onShowMenuBar: () -> Void
     let onShowSettings: () -> Void
     @Environment(\.openFindInterfaceSize) private var interfaceSize
@@ -21,6 +22,10 @@ struct ProductQuickActions: View {
 
     @ViewBuilder
     private var actions: some View {
+        Button(action: onShowFileBrowser) {
+            Label(L("File Browser"), systemImage: "folder")
+        }
+
         Button(action: onShowClipboardHistory) {
             Label(L("Clipboard History"), systemImage: "doc.on.clipboard")
         }

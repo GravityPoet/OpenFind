@@ -68,6 +68,11 @@ struct QuickSearchRow: View {
             Button(L("Open"), action: onOpen)
             if item.url.isFileURL {
                 Button(L("Reveal in Finder")) { FileActions.revealInFinder([item.url]) }
+                Button(L("Manage in File Browser")) {
+                    let location = item.isDirectory ? item.url : item.url.deletingLastPathComponent()
+                    let selected = item.isDirectory ? [] : [item.url]
+                    FileBrowserController.shared.show(location: location, selected: selected)
+                }
                 Button(L("Quick Look"), action: onQuickLook)
                 Button(L("Copy Path")) { FileActions.copyPaths([item.url]) }
                 Button(L("Copy File Name")) { FileActions.copyFileNames([item.url]) }

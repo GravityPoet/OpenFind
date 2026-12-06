@@ -34,15 +34,28 @@ struct ClipboardEntryPreviewBody: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     ForEach(entry.fileURLs, id: \.absoluteString) { fileURL in
+                        let exists = FileManager.default.fileExists(atPath: fileURL.path)
                         HStack(spacing: 12) {
                             Image(nsImage: NSWorkspace.shared.icon(forFile: fileURL.path))
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 36, height: 36)
+                                .opacity(exists ? 1 : 0.5)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(fileURL.lastPathComponent)
-                                    .font(.headline)
-                                    .lineLimit(1)
+                                HStack(spacing: 6) {
+                                    Text(fileURL.lastPathComponent)
+                                        .font(.headline)
+                                        .foregroundStyle(exists ? .primary : .secondary)
+                                        .lineLimit(1)
+                                    if !exists {
+                                        Text(L("File unavailable"))
+                                            .font(.caption2.weight(.medium))
+                                            .foregroundStyle(.secondary)
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(Color.secondary.opacity(0.14), in: Capsule())
+                                    }
+                                }
                                 Text(fileURL.deletingLastPathComponent().path)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

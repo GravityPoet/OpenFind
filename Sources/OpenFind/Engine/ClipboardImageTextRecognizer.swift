@@ -10,10 +10,9 @@ struct VisionClipboardImageTextRecognizer: ClipboardImageTextRecognizing {
         await Task.detached(priority: .utility) {
             autoreleasepool {
                 guard !Task.isCancelled else { return nil }
-                if let text = recognizedText(in: imageData, level: .fast) {
-                    return text
-                }
-                guard !Task.isCancelled else { return nil }
+                // Use `.accurate` directly so screenshots mixing Latin/digits
+                // with CJK text are never short-circuited by `.fast`, which
+                // cannot recognize Chinese characters and returns garbled Latin.
                 return recognizedText(in: imageData, level: .accurate)
             }
         }.value
@@ -27,6 +26,11 @@ struct VisionClipboardImageTextRecognizer: ClipboardImageTextRecognizing {
         request.recognitionLevel = level
         request.usesLanguageCorrection = true
         request.automaticallyDetectsLanguage = true
+        if let supported = try? request.supportedRecognitionLanguages() {
+            // Vision permits Chinese to be paired with English, but no other languages.
+            let languages = ["zh-Hans", "zh-Hant", "en-US"].filter(supported.contains)
+            if !languages.isEmpty { request.recognitionLanguages = languages }
+        }
 
         let handler = VNImageRequestHandler(data: imageData, options: [:])
         guard (try? handler.perform([request])) != nil else { return nil }

@@ -15,6 +15,7 @@ enum FilterBarLayoutMode: Equatable {
 
 struct FilterBar: View {
     @Bindable var viewModel: SearchViewModel
+    @Binding var showPreview: Bool
     @Environment(\.openFindInterfaceSize) private var interfaceSize
 
     var body: some View {
@@ -31,12 +32,16 @@ struct FilterBar: View {
         }
         .padding(.horizontal, interfaceSize.outerHorizontalPadding)
         .padding(.vertical, 8 * interfaceSize.scale)
-        .onChange(of: viewModel.options) {
-            viewModel.scheduleSearch()
+        .onChange(of: filterSignature) {
+            viewModel.scheduleSearch(delay: .zero)
         }
         .onChange(of: viewModel.scopes) {
-            viewModel.scheduleSearch()
+            viewModel.scheduleSearch(delay: .zero)
         }
+    }
+
+    private var filterSignature: FilterTrigger {
+        FilterTrigger(options: viewModel.options)
     }
 
     @ViewBuilder
@@ -62,7 +67,35 @@ struct FilterBar: View {
             Spacer(minLength: interfaceSize.compactSpacing)
 
             scopeMenu(compact: isCompact)
+
+            previewToggleButton
         }
+    }
+
+    private var previewToggleButton: some View {
+        Button {
+            showPreview.toggle()
+        } label: {
+            Image(systemName: "sidebar.right")
+                .foregroundStyle(showPreview ? Color.accentColor : Color.secondary)
+                .frame(
+                    minWidth: interfaceSize.filterControlHeight,
+                    minHeight: interfaceSize.filterControlHeight
+                )
+        }
+        .buttonStyle(.borderless)
+        .openFindGlassRoundedRectangle(cornerRadius: 6)
+        .overlay(
+            RoundedRectangle(cornerRadius: 6)
+                .stroke(
+                    showPreview ? Color.accentColor.opacity(0.45) : Color.secondary.opacity(0.15),
+                    lineWidth: 1
+                )
+        )
+        .help(L("Toggle Preview Pane"))
+        .accessibilityLabel(L("Toggle Preview Pane"))
+        .accessibilityAddTraits(showPreview ? .isSelected : [])
+        .accessibilityIdentifier("OpenFind.fullSearch.preview")
     }
 
     private func optionsMenu(compact: Bool) -> some View {
@@ -194,6 +227,24 @@ struct FilterBar: View {
             return L("Whole Mac")
         }
         return scope.lastPathComponent.isEmpty ? scope.path(percentEncoded: false) : scope.lastPathComponent
+    }
+}
+
+private struct FilterTrigger: Equatable {
+    let target: SearchTarget
+    let matchMode: MatchMode
+    let caseSensitive: Bool
+    let includeHidden: Bool
+    let includePackages: Bool
+    let deepIndex: Bool
+
+    init(options: SearchOptions) {
+        target = options.target
+        matchMode = options.matchMode
+        caseSensitive = options.caseSensitive
+        includeHidden = options.includeHidden
+        includePackages = options.includePackages
+        deepIndex = options.deepIndex
     }
 }
 

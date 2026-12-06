@@ -7,6 +7,22 @@ public struct BrowserSearchRequest: Sendable {
     public let kind: String?
     public let limit: Int
     public let isStatus: Bool
+
+    public init(
+        query: String = "",
+        scope: String? = nil,
+        type: String? = nil,
+        kind: String? = nil,
+        limit: Int = 500,
+        isStatus: Bool = false
+    ) {
+        self.query = query
+        self.scope = scope
+        self.type = type
+        self.kind = kind
+        self.limit = limit
+        self.isStatus = isStatus
+    }
 }
 
 public struct Hit: Decodable, Identifiable, Hashable, Sendable {
@@ -56,6 +72,24 @@ public enum BrowserSearchProvider {
     }
 
     fileprivate static func current() -> Handler? {
+        lock.lock(); defer { lock.unlock() }; return handler
+    }
+}
+
+public enum BrowserTerminalProvider {
+    public typealias Handler = @Sendable (URL) async throws -> Void
+    private static let lock = NSLock()
+    private static var handler: Handler?
+
+    public static func configure(_ handler: @escaping Handler) {
+        lock.lock(); Self.handler = handler; lock.unlock()
+    }
+
+    public static func reset() {
+        lock.lock(); Self.handler = nil; lock.unlock()
+    }
+
+    static func current() -> Handler? {
         lock.lock(); defer { lock.unlock() }; return handler
     }
 }

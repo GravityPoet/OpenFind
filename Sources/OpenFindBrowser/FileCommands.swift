@@ -16,10 +16,21 @@ extension SearchModel {
         field.frame = NSRect(x: 0, y: 0, width: 420, height: 24); alert.accessoryView = field
         alert.window.initialFirstResponder = field
         if alert.runModal() == .alertFirstButtonReturn {
-            navigate(
-                URL(
-                    fileURLWithPath: (field.stringValue as NSString).expandingTildeInPath,
-                    isDirectory: true))
+            let raw = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !raw.isEmpty else { return }
+            let expanded = (raw as NSString).expandingTildeInPath
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: expanded, isDirectory: &isDirectory) else {
+                error = BLF("Folder not found: %@", raw)
+                return
+            }
+            if isDirectory.boolValue {
+                navigate(URL(fileURLWithPath: expanded, isDirectory: true))
+            } else {
+                let fileURL = URL(fileURLWithPath: expanded).standardizedFileURL
+                navigate(fileURL.deletingLastPathComponent())
+                selection = [fileURL.path]
+            }
         }
     }
     func rename() {
@@ -58,10 +69,50 @@ extension SearchModel {
         NSPasteboard.general.clearContents();
         NSPasteboard.general.writeObjects(selectedItems.map { $0.url as NSURL })
     }
+    func copyFileName() {
+        let names = selectedItems.map(\.name).filter { !$0.isEmpty }
+        guard !names.isEmpty else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(names.joined(separator: "\n"), forType: .string)
+    }
     func copyPath() {
         NSPasteboard.general.clearContents();
         NSPasteboard.general.setString(
             selectedItems.map(\.path).joined(separator: "\n"), forType: .string)
+    }
+    func openInTerminal(_ url: URL? = nil) {
+        let candidate: URL
+        if let url {
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+                candidate = isDirectory.boolValue ? url : url.deletingLastPathComponent()
+            } else {
+                candidate = url.hasDirectoryPath ? url : url.deletingLastPathComponent()
+            }
+        } else if let hit = selected {
+            candidate = hit.isFolder ? hit.url : hit.url.deletingLastPathComponent()
+        } else {
+            candidate = location
+        }
+        let directory = candidate.standardizedFileURL
+        if let handler = BrowserTerminalProvider.current() {
+            Task { @MainActor [weak self] in
+                do {
+                    try await handler(directory)
+                } catch {
+                    self?.error = error.localizedDescription
+                }
+            }
+            return
+        }
+        if let terminalURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") {
+            let configuration = NSWorkspace.OpenConfiguration()
+            NSWorkspace.shared.open([directory], withApplicationAt: terminalURL, configuration: configuration) { [weak self] _, openError in
+                if let openError {
+                    Task { @MainActor [weak self] in self?.error = openError.localizedDescription }
+                }
+            }
+        }
     }
     func paste(move: Bool = false) {
         guard canWriteHere else { return }

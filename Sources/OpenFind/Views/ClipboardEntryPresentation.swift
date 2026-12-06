@@ -66,6 +66,11 @@ extension ClipboardEntry {
         }
     }
 
+    var hasMissingFiles: Bool {
+        guard kind == .file, !fileURLs.isEmpty else { return false }
+        return fileURLs.contains { !FileManager.default.fileExists(atPath: $0.path) }
+    }
+
     var webURL: URL? {
         guard kind == .url else { return nil }
         if let data = retainedPasteboardItems.lazy.compactMap({ $0["public.url"] }).first,

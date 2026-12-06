@@ -61,12 +61,13 @@ OpenFind combines all 5 essential power-tools into a single, unified, privacy-fi
 ## ✨ One App, 5 Creative Tools
 
 ### 1. ⚡ Hyper-Fast Local Engine (File & Content Search)
-* **Quick Search**: Find apps, files, System Settings, Safari/Chrome bookmarks (including Safari Reading List), and authorized contacts in one panel. Chinese, English, and pinyin matching are supported. `⌘1–9` opens the first nine results; load more for the rest. The Search Modes menu exposes each source.
-* **Full Search**: File contents, regex, tags, size/date filters, scope selection, previews, and all results. Transfer from Quick Search with `in query`, `tags label`, or `⌥↩`.
+* **Quick Search**: Find apps, files, System Settings, Safari/Chrome bookmarks (including Safari Reading List), authorized contacts, and instant calculations (scientific functions, exponents, percentages, and hex/binary/octal/decimal conversions) in one panel. Chinese, English, and pinyin matching are supported. `⌘1–9` opens the first nine results; load more for the rest. The Search Modes menu exposes each source.
+* **Full Search**: File contents, regex, tags, size/date filters, scope selection, an optional right-side Preview Inspector (`⌥⌘P`) with highlighted match excerpts, and all results. Transfer from Quick Search with `in query`, `tags label`, or `⌥↩`.
+* **Native File Browser (`⇧⌘B`)**: Finder-style tabbed browser with Icons, List, Columns, and Gallery views, sidebar favorites and volume eject, Quick Look, batch rename, ZIP compress/extract, Open in Terminal, conflict resolution, and undo/redo — jump straight from search results via **Manage in File Browser**.
 * **Instant `mmap` Indexing**: Loads millions of file paths in microseconds without heap memory overhead.
 * **Real-time FSEvents Sync**: Instantly indexes terminal changes (`git pull`, `touch`) as they happen.
 * **Deep Space Extraction**: Search inside PDFs, Word/Excel, Apple iWork, and stream inside `.zip` / `.tar.gz` compressed archives without disk extraction.
-* **Image & Scan Content Search (current source build)**: Find Chinese and English text in PNG, JPEG, HEIC, WebP and BMP images, and PDF pages without a text layer, with matching-text previews. Use `in keyword` or `content:"keyword"`; macOS performs OCR locally on demand during content searches, with no additional AI model download. This searches recognized words; scene descriptions, semantic similarity and audio/video content search are not included.
+* **Image & Scan Content Search**: Find Chinese and English text in PNG, JPEG, HEIC, WebP, TIFF and BMP images, and PDF pages without a text layer, with matching-text previews. Use `in keyword` or `content:"keyword"`; macOS performs OCR locally on demand during content searches, with no additional AI model download. This searches recognized words; scene descriptions, semantic similarity and audio/video content search are not included.
 * **Regex, Globs & Quick Look**: Complete support for `src/**/*.swift`, `regex:^Report-[0-9]+$`, and instant `Space` key Quick Look preview.
 
 ### 2. 📋 Encrypted Clipboard Manager & OCR Tool

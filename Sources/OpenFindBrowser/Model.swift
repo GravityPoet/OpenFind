@@ -840,6 +840,7 @@ struct FileJournal { let name: String; let operations: [FileMutation] }
     var sessionObservers: [AnyCancellable] = []
     private var terminationObserver: AnyCancellable?
     var closedTabs: [TabSession] = []
+    let restoredSession: Bool
     init(
         volumeLoader: @escaping @Sendable () async throws -> [MountedVolume] = {
             try await MountedVolume.load()
@@ -855,9 +856,12 @@ struct FileJournal { let name: String; let operations: [FileMutation] }
             let state = try? JSONDecoder().decode(WorkspaceSession.self, from: data),
             !state.tabs.isEmpty, state.tabs.count <= 50
         {
-            tabs = state.tabs.map { $0.restore() }
-            selectedTab = tabs[min(max(0, state.selectedIndex), tabs.count - 1)].id
+            restoredSession = true
+            let restoredTabs = state.tabs.map { $0.restore() }
+            tabs = restoredTabs
+            selectedTab = restoredTabs[min(max(0, state.selectedIndex), restoredTabs.count - 1)].id
         } else {
+            restoredSession = false
             selectedTab = tabs[0].id
         }
         observeSession()
@@ -870,6 +874,20 @@ struct FileJournal { let name: String; let operations: [FileMutation] }
     var current: SearchModel { tabs.first { $0.id == selectedTab } ?? tabs[0] }
     func newTab(_ location: URL? = nil) {
         let tab = SearchModel(); tab.navigate(location ?? current.location); tabs.append(tab);
+        selectedTab = tab.id
+    }
+    func open(location: URL, selection: [URL] = []) {
+        let target = location.standardizedFileURL
+        let paths = Set(selection.map { $0.standardizedFileURL.path })
+        if let existing = tabs.first(where: { !$0.busy && !$0.isSearch && $0.route == target.path }) {
+            selectedTab = existing.id
+            if !paths.isEmpty { existing.selection = paths }
+            return
+        }
+        let tab = SearchModel()
+        tab.navigate(target)
+        if !paths.isEmpty { tab.selection = paths }
+        tabs.append(tab)
         selectedTab = tab.id
     }
     func closeTab(_ id: UUID) {

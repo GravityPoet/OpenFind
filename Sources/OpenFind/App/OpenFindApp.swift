@@ -89,5 +89,6 @@ private struct OpenFindSettingsMenuItem: View {
         Button(L("Settings")) {
             FileActions.openSettings()
         }
+        .keyboardShortcut(",", modifiers: .command)
     }
 }

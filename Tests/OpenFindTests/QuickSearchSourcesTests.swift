@@ -117,7 +117,7 @@ struct QuickSearchSourcesTests {
     }
 
     @Test func arithmeticIsBoundedAndHandlesLargeNumbersAndInvalidInput() {
-        for expression in ["", "1/0", "1%0", "1..2", "(1+2", "2+", "1 2", "sin(0)", String(repeating: "(", count: 513)] {
+        for expression in ["", "1/0", "1%0", "1..2", "(1+2", "2+", "1 2", "unknown(0)", String(repeating: "(", count: 513)] {
             #expect(QuickCalculator.evaluate(expression) == nil)
         }
         #expect(QuickCalculator.evaluate("9999999999999999999999999") != nil)
@@ -126,6 +126,57 @@ struct QuickSearchSourcesTests {
         #expect(QuickCalculator.evaluate(" 2 + 3 ") == "5")
         #expect(QuickDictionary.definition(for: "") == nil)
         #expect(QuickDictionary.definition(for: String(repeating: "a", count: 121)) == nil)
+    }
+
+    @Test func calculatorSupportsScientificFunctionsExponentsPercentagesAndBases() {
+        #expect(QuickCalculator.evaluate("2^10") == "1024")
+        #expect(QuickCalculator.evaluate("2**10") == "1024")
+        #expect(QuickCalculator.evaluate("2^3^2") == "512")
+        #expect(QuickCalculator.evaluate("-2^2") == "-4")
+        #expect(QuickCalculator.evaluate("(-2)^2") == "4")
+        #expect(QuickCalculator.evaluate("2^-3") == "0.125")
+        #expect(QuickCalculator.evaluate("100 × 3") == "300")
+        #expect(QuickCalculator.evaluate("10 ÷ 4") == "2.5")
+        #expect(QuickCalculator.evaluate("（2＋3）×4") == "20")
+        #expect(QuickCalculator.evaluate("10 − 3") == "7")
+        #expect(QuickCalculator.evaluate("20%") == "0.2")
+        #expect(QuickCalculator.evaluate("200 * 15%") == "30")
+        #expect(QuickCalculator.evaluate("15% + 25%") == "0.4")
+        #expect(QuickCalculator.evaluate("sqrt(16)") == "4")
+        #expect(QuickCalculator.evaluate("sin(0)") == "0")
+        #expect(QuickCalculator.evaluate("cos(0)") == "1")
+        #expect(QuickCalculator.evaluate("abs(-42)") == "42")
+        #expect(QuickCalculator.evaluate("log2(1024)") == "10")
+        #expect(QuickCalculator.evaluate("log(1000)") == "3")
+        #expect(QuickCalculator.evaluate("pow(3, 4)") == "81")
+        #expect(QuickCalculator.evaluate("max(3, 9, 5)") == "9")
+        #expect(QuickCalculator.evaluate("min(3, 9, 5)") == "3")
+        #expect(QuickCalculator.evaluate("round(pi)") == "3")
+        #expect(QuickCalculator.evaluate("floor(3.9)") == "3")
+        #expect(QuickCalculator.evaluate("ceil(3.1)") == "4")
+        #expect(QuickCalculator.evaluate("sqrt(-1)") == nil)
+        #expect(QuickCalculator.evaluate("ln(0)") == nil)
+        #expect(QuickCalculator.evaluate("0xff") == "255")
+        #expect(QuickCalculator.evaluate("0b1010") == "10")
+        #expect(QuickCalculator.evaluate("0o77") == "63")
+        #expect(QuickCalculator.evaluate("255 in hex") == "0xFF")
+        #expect(QuickCalculator.evaluate("0xff to dec") == "255")
+        #expect(QuickCalculator.evaluate("10 in bin") == "0b1010")
+        #expect(QuickCalculator.evaluate("63 in oct") == "0o77")
+        #expect(QuickCalculator.evaluate("1.5 in hex") == nil)
+        let tooDeep = String(repeating: "(", count: 80) + "1" + String(repeating: ")", count: 80)
+        #expect(QuickCalculator.evaluate(tooDeep) == nil)
+
+        #expect(QuickCalculator.shouldEvaluateInCombinedSearch("2^10"))
+        #expect(QuickCalculator.shouldEvaluateInCombinedSearch("sqrt(16)"))
+        #expect(QuickCalculator.shouldEvaluateInCombinedSearch("0xff"))
+        #expect(QuickCalculator.shouldEvaluateInCombinedSearch("255 in hex"))
+        #expect(QuickCalculator.shouldEvaluateInCombinedSearch("100 × 3"))
+        #expect(QuickCalculator.shouldEvaluateInCombinedSearch("20%"))
+        #expect(!QuickCalculator.shouldEvaluateInCombinedSearch("2026"))
+        #expect(!QuickCalculator.shouldEvaluateInCombinedSearch("pi"))
+        #expect(!QuickCalculator.shouldEvaluateInCombinedSearch("e"))
+        #expect(!QuickCalculator.shouldEvaluateInCombinedSearch("notes"))
     }
 
     @Test func commandsPreserveApplicationNamesAndQuotedFullSearchTerms() throws {

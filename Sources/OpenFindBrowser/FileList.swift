@@ -9,13 +9,14 @@ import AppKit
     let focusFiles: () -> Void
     let newTab: (URL) -> Void
     var addFavorite: (URL) -> Void = { _ in }
+    var uiScale: CGFloat = 1.0
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSScrollView { makeView(coordinator: context.coordinator) }
     func makeView(coordinator: Coordinator) -> NSScrollView {
         let table = BrowserTable()
         table.delegate = coordinator; table.dataSource = coordinator
-        table.rowHeight = 24; table.usesAutomaticRowHeights = false
+        table.rowHeight = (24 * uiScale).rounded(); table.usesAutomaticRowHeights = false
         table.intercellSpacing = NSSize(width: 0, height: 0)
         table.allowsMultipleSelection = true; table.usesAlternatingRowBackgroundColors = true
         table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
@@ -103,6 +104,11 @@ import AppKit
             }
             if renameField?.editingPath != nil { renameField?.cancelEditing() }
             updating = true; defer { updating = false }
+            let desiredRowHeight = (24 * parent.uiScale).rounded()
+            if table.rowHeight != desiredRowHeight {
+                table.rowHeight = desiredRowHeight
+                table.reloadData()
+            }
             let next = parent.model.sortedHits
             table.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier("where"))?.isHidden =
                 !parent.model.isSearch
@@ -178,6 +184,7 @@ import AppKit
                 tableView.makeView(withIdentifier: tableColumn.identifier, owner: self) as? FileCell
                 ?? FileCell(identifier: tableColumn.identifier, withIcon: key == "name")
             cell.path = hit.path
+            cell.textField?.font = .systemFont(ofSize: 12 * parent.uiScale)
             switch key {
             case "name": cell.textField?.stringValue = hit.name
             case "modified":
@@ -305,6 +312,9 @@ import AppKit
                 add(BL("Open in New Tab"), enabled: model.canWriteHere) { [weak self] in
                     self?.parent.newTab(model.location)
                 }
+                add(BL("Open in Terminal"), enabled: model.canWriteHere) {
+                    model.openInTerminal(model.location)
+                }
                 add(BL("Add Folder to Sidebar"), enabled: model.canWriteHere) { [weak self] in
                     self?.parent.addFavorite(model.location)
                 }
@@ -343,6 +353,9 @@ import AppKit
             }
             add(BL("Quick Look")) { model.preview = hit }
             add(BL("Open Enclosing Folder")) { model.navigate(hit.url.deletingLastPathComponent()) }
+            add(BL("Open in Terminal")) {
+                model.openInTerminal(hit.isFolder ? hit.url : hit.url.deletingLastPathComponent())
+            }
             menu.addItem(.separator())
             add(BL("Get Info")) { model.info() }
             add(BL("Rename…"), enabled: !model.busy) { model.renameItems() }
@@ -351,6 +364,7 @@ import AppKit
             { model.extract() }
             add(BL("Duplicate"), enabled: !model.busy) { model.duplicate() }
             add(BL("Copy")) { model.copy() }
+            add(BL("Copy File Name")) { model.copyFileName() }
             add(BL("Copy Path")) { model.copyPath() }
             let tags = NSMenu(); tags.autoenablesItems = false
             for name in ["Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Gray"] {

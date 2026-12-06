@@ -36,6 +36,7 @@ final class GlobalHotKeyController {
     private(set) var trigger: Trigger
     var displayText: String { trigger == .doubleControl ? "⌃ ⌃" : shortcut.displayText }
     private(set) var registrationState: RegistrationState = .disabled
+    private(set) var lastShortcutConflictMessage: String?
 
     init(
         defaults: UserDefaults = .standard,
@@ -64,6 +65,7 @@ final class GlobalHotKeyController {
     func setEnabled(_ enabled: Bool) {
         guard enabled != isEnabled else { return }
         isEnabled = enabled
+        lastShortcutConflictMessage = nil
         defaults.set(enabled, forKey: Self.enabledKey)
         refreshRegistration()
     }
@@ -77,7 +79,15 @@ final class GlobalHotKeyController {
             enabled: isEnabled,
             action: action ?? {}
         )
-        guard state != .conflict, !isFailure(state) else { return false }
+        if state == .conflict {
+            lastShortcutConflictMessage = L("Shortcut Conflicts")
+            return false
+        }
+        if isFailure(state) {
+            lastShortcutConflictMessage = L("Shortcut Unavailable")
+            return false
+        }
+        lastShortcutConflictMessage = nil
         self.shortcut = shortcut
         Self.saveShortcut(shortcut, to: defaults)
         trigger = .shortcut
@@ -90,6 +100,7 @@ final class GlobalHotKeyController {
 
     func setTrigger(_ trigger: Trigger) {
         guard trigger != self.trigger else { return }
+        lastShortcutConflictMessage = nil
         self.trigger = trigger
         defaults.set(trigger.rawValue, forKey: Self.triggerKey)
         refreshRegistration()
@@ -108,6 +119,7 @@ final class GlobalHotKeyController {
         registry.unbind(id: Self.actionID)
         hasStarted = false
         action = nil
+        lastShortcutConflictMessage = nil
         registrationState = .disabled
     }
 
@@ -115,6 +127,7 @@ final class GlobalHotKeyController {
         let running = hasStarted
         let savedAction = action
         if running { stop() }
+        lastShortcutConflictMessage = nil
         shortcut = Self.loadShortcut(from: defaults)
         trigger = Trigger(rawValue: defaults.string(forKey: Self.triggerKey) ?? "") ?? .shortcut
         isEnabled = defaults.object(forKey: Self.enabledKey) as? Bool ?? true

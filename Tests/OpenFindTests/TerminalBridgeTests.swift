@@ -92,8 +92,9 @@ struct TerminalBridgeTests {
         let parent = Process()
         let input = Pipe()
         parent.executableURL = URL(fileURLWithPath: "/bin/sh")
+        let temporaryPIDPath = fixture.pid.path + ".tmp"
         parent.arguments = ["-c", quote(executable.path) + " --terminal-bridge <&0 >/dev/null 2>/dev/null &\n"
-            + "printf '%s' \"$!\" > " + quote(fixture.pid.path) + "\nwait\n"]
+            + "printf '%s' \"$!\" > " + quote(temporaryPIDPath) + " && mv " + quote(temporaryPIDPath) + " " + quote(fixture.pid.path) + "\nwait\n"]
         parent.standardInput = input
         parent.standardOutput = FileHandle.nullDevice
         parent.standardError = FileHandle.nullDevice
@@ -103,7 +104,7 @@ struct TerminalBridgeTests {
             try? input.fileHandleForWriting.close()
             try? input.fileHandleForReading.close()
         }
-        try await waitUntil { (try? fixture.blockedPID()) != nil }
+        try await waitUntil { fixture.readBlockedPID() != nil }
         let pid = try fixture.blockedPID()
         // Allow the real entry point to start and block reading the request.
         try await Task.sleep(for: .milliseconds(700))
@@ -124,7 +125,7 @@ struct TerminalBridgeTests {
             try await runner.send(TerminalCommand(input: "blocked")!, timeout: .seconds(5))
         }
         try await waitUntil("blocked helper did not publish its PID") {
-            (try? fixture.blockedPID()) != nil
+            fixture.readBlockedPID() != nil
         }
         await #expect(throws: TerminalCommandError.timedOut) { try await delivery.value }
         #expect(ContinuousClock.now - started < .seconds(10))
@@ -269,6 +270,12 @@ private struct BridgeFixture: Sendable {
             try ("#!/bin/sh\n" + body).write(to: url, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
         }
+    }
+
+    func readBlockedPID() -> pid_t? {
+        guard let data = try? Data(contentsOf: pid) else { return nil }
+        let text = String(decoding: data, as: UTF8.self)
+        return pid_t(text)
     }
 
     func blockedPID() throws -> pid_t {

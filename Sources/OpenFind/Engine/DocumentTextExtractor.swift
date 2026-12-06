@@ -51,7 +51,7 @@ enum DocumentTextExtractor {
     private static let preferredBackgroundByteLimit: Int64 = 16 * 1_024 * 1_024
     private static let maximumOCRImageDimension = 3_072
     private static let imageExtensions: Set<String> = [
-        "bmp", "heic", "heif", "jpeg", "jpg", "png", "webp",
+        "bmp", "heic", "heif", "jpeg", "jpg", "png", "tif", "tiff", "webp",
     ]
     private static let deferredBackgroundPathComponents: Set<String> = [
         ".build", ".cache", ".gradle", "build", "caches", "deriveddata",

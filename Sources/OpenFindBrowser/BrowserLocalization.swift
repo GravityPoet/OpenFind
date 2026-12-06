@@ -100,6 +100,7 @@ enum BrowserLocalization {
         "Open": "打开",
         "Open in New Tab": "在新标签页中打开",
         "Open Enclosing Folder": "打开所在文件夹",
+        "Open in Terminal": "在终端中打开",
         "Open With": "打开方式",
         "Other…": "其他…",
         "Choose Application": "选择应用程序",
@@ -108,7 +109,9 @@ enum BrowserLocalization {
         "Rename…": "重新命名…",
         "Duplicate": "复制",
         "Copy": "拷贝",
+        "Copy File Name": "拷贝文件名",
         "Copy Path": "拷贝路径",
+        "Dismiss": "关闭",
         "Paste Items": "粘贴项目",
         "Move Items Here": "将项目移到此处",
         "New Folder": "新建文件夹",
@@ -121,6 +124,7 @@ enum BrowserLocalization {
         "Extract ZIP": "解压 ZIP",
         "Cancel": "取消",
         "Go to Folder": "前往文件夹",
+        "Folder not found: %@": "找不到文件夹：%@",
         "Go": "前往",
         "OK": "好",
         "Skip": "跳过",
@@ -193,4 +197,20 @@ func BL(_ key: String) -> String { BrowserLocalization.text(key) }
 
 func BLF(_ key: String, _ arguments: CVarArg...) -> String {
     BrowserLocalization.format(key, arguments: arguments)
+}
+
+enum BrowserInterfaceScale {
+    static let persistenceKey = "OpenFind.interfaceSizeV1"
+
+    static func current(defaults: UserDefaults = .standard) -> CGFloat {
+        factor(for: defaults.string(forKey: persistenceKey) ?? "standard")
+    }
+
+    static func factor(for persistedValue: String) -> CGFloat {
+        switch persistedValue {
+        case "compact": return 0.88
+        case "large": return 1.12
+        default: return 1.0
+        }
+    }
 }

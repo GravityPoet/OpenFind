@@ -20,29 +20,137 @@ struct SettingsView: View {
     @Bindable var awakeSession: AwakeSessionController
     @Bindable var configurationSync: ConfigurationSyncController
     @State private var localUsageRecordCount = 0
+    @State private var searchQuery = ""
+    @FocusState private var isSearchFocused: Bool
     @AppStorage(SettingsPane.persistenceKey)
     private var selectedPaneValue = SettingsPane.search.rawValue
     @AppStorage(OpenFindInterfaceSize.persistenceKey)
     private var interfaceSizeValue = OpenFindInterfaceSize.standard.rawValue
 
+    private var searchMatches: [SettingsSearchItem] {
+        SettingsSearchIndex.matches(for: searchQuery)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            SettingsNavigationBar(selection: selectedPane)
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
-                .padding(.bottom, 10)
+            VStack(spacing: 8) {
+                SettingsNavigationBar(selection: selectedPane)
+                settingsSearchField
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
+
+            if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                settingsSearchResultsStrip
+                Divider()
+            }
+
             SettingsPageContainer(selection: selectedPane.wrappedValue) { pane in
                 AnyView(settingsPage(pane).openFindInterfaceSizing(interfaceSize.wrappedValue))
             }
         }
         .frame(minWidth: 900, minHeight: 620)
         .openFindInterfaceSizing()
+        .background {
+            Button("") { isSearchFocused = true }
+                .keyboardShortcut("f", modifiers: .command)
+                .hidden()
+        }
         .onAppear {
             localUsageRecordCount = SearchUsageStore.shared.recordCount
         }
         .onChange(of: viewModel.options) {
             Preferences.saveOptions(viewModel.options)
         }
+    }
+
+    private var settingsSearchField: some View {
+        let scale = interfaceSize.wrappedValue.scale
+        return HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 11.5 * scale))
+                .foregroundStyle(.secondary)
+            TextField(L("Search Settings"), text: $searchQuery)
+                .textFieldStyle(.plain)
+                .font(.system(size: 12 * scale))
+                .focused($isSearchFocused)
+                .onSubmit {
+                    if let first = searchMatches.first {
+                        jump(to: first)
+                    }
+                }
+                .onKeyPress(.escape) {
+                    guard !searchQuery.isEmpty else { return .ignored }
+                    searchQuery = ""
+                    return .handled
+                }
+            if !searchQuery.isEmpty {
+                Button {
+                    searchQuery = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 12 * scale))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Clear Search"))
+            } else {
+                Text("⌘F")
+                    .font(.system(size: 10.5 * scale, weight: .medium))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.horizontal, 10 * scale)
+        .frame(maxWidth: 360 * scale)
+        .frame(height: 28 * scale)
+        .openFindGlassCapsule()
+        .accessibilityIdentifier("OpenFind.settings.search")
+    }
+
+    private var settingsSearchResultsStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                if searchMatches.isEmpty {
+                    Text(L("No matching settings"))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 4)
+                } else {
+                    ForEach(searchMatches) { item in
+                        Button {
+                            jump(to: item)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(item.localizedTitle)
+                                    .font(.callout.weight(.medium))
+                                Text(item.pane.label)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.secondary.opacity(0.14), in: Capsule())
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color(nsColor: .controlBackgroundColor), in: Capsule())
+                            .overlay(
+                                Capsule().strokeBorder(Color.secondary.opacity(0.22), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 10)
+        }
+    }
+
+    private func jump(to item: SettingsSearchItem) {
+        selectedPane.wrappedValue = item.pane
+        searchQuery = ""
+        isSearchFocused = false
     }
 
     @ViewBuilder private func settingsPage(_ pane: SettingsPane) -> some View {
@@ -206,6 +314,12 @@ struct SettingsView: View {
                     .font(.footnote)
                 }
 
+                if let conflictMessage = globalHotKey.lastShortcutConflictMessage,
+                   !isRegistrationShowingConflictOrFailure {
+                    Label(conflictMessage, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+
                 Text(L("Quick Search Recording Help"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -291,6 +405,13 @@ struct SettingsView: View {
             get: { Int(viewModel.options.maxContentIndexBytes / (1024 * 1024 * 1024)) },
             set: { viewModel.options.maxContentIndexBytes = Int64($0) * 1024 * 1024 * 1024 }
         )
+    }
+
+    private var isRegistrationShowingConflictOrFailure: Bool {
+        switch globalHotKey.registrationState {
+        case .conflict, .failed: return true
+        default: return false
+        }
     }
 
     private var globalHotKeyBinding: Binding<Bool> {

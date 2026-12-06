@@ -90,7 +90,7 @@ extension ClipboardHistoryWindowController {
             store.saveForReuse(selected)
         }
         panel.onUndo = { [weak self] in
-            self?.store.undoLastDeletion()
+            self?.store.undoLastDeletion() == true
         }
         panel.onClose = { [weak self] in
             self?.close()

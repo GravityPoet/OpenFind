@@ -71,6 +71,36 @@ struct GlobalHotKeyRegistryTests {
         #expect(registry.state(for: "recovering") == .registered)
         registry.stop()
     }
+
+    @Test func globalHotKeyControllerSurfacesConflictFeedbackWithoutOverwritingActiveShortcut() throws {
+        let suite = "OpenFindTests.GlobalHotKeyConflict.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let registry = GlobalHotKeyRegistry()
+        let taken = GlobalShortcut(
+            keyCode: UInt32(kVK_ANSI_K),
+            modifiers: UInt32(controlKey | optionKey),
+            keyLabel: "K"
+        )
+        let available = GlobalShortcut(
+            keyCode: UInt32(kVK_ANSI_L),
+            modifiers: UInt32(controlKey | optionKey),
+            keyLabel: "L"
+        )
+        _ = registry.bind(id: "other-feature", shortcut: taken, enabled: true, action: {})
+
+        let controller = GlobalHotKeyController(defaults: defaults, registry: registry)
+        let initialShortcut = controller.shortcut
+        #expect(controller.lastShortcutConflictMessage == nil)
+        #expect(!controller.setShortcut(taken))
+        #expect(controller.shortcut == initialShortcut)
+        #expect(controller.lastShortcutConflictMessage == L("Shortcut Conflicts"))
+
+        #expect(controller.setShortcut(available))
+        #expect(controller.shortcut == available)
+        #expect(controller.lastShortcutConflictMessage == nil)
+    }
 }
 
 @MainActor

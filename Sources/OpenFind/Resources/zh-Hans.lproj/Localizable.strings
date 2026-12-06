@@ -1092,3 +1092,20 @@
 "File Browser" = "文件浏览器";
 
 "Manage in File Browser" = "在文件浏览器中管理";
+
+"Searching..." = "正在搜索…";
+
+"Quick Search Transfer Format" = "%@：%@";
+
+"Toggle Preview Pane" = "切换预览栏";
+"No Selection" = "未选择项目";
+"Select a search result to inspect details and matching text." = "选择一个搜索结果以查看详细信息和匹配内容。";
+"%lld items selected" = "已选择 %lld 个项目";
+"Content Preview" = "内容预览";
+"Kind" = "种类";
+"Tags" = "标签";
+"Report Issue / Feedback..." = "反馈问题或建议…";
+"Configuration Sync" = "配置同步";
+"Search Settings" = "搜索设置";
+"No matching settings" = "没有匹配的设置项";
+"File unavailable" = "文件已不可用";

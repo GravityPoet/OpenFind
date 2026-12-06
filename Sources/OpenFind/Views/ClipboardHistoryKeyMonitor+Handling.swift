@@ -5,12 +5,13 @@ extension ClipboardHistoryKeyMonitor.Coordinator {
     func handle(_ event: NSEvent) -> NSEvent? {
         guard let handler,
               handler.isPanelPresented,
-              hostView?.window?.isVisible == true else { return event }
+              let window = hostView?.window,
+              window.isVisible,
+              NSApp.keyWindow == nil || NSApp.keyWindow === window else { return event }
         if handler.isNoteEditorPresented { return event }
         let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
         if Int(event.keyCode) == kVK_ANSI_Z, flags == .command {
-            handler.onUndo()
-            return nil
+            return handler.onUndo() ? nil : event
         }
         if Int(event.keyCode) == kVK_ANSI_E, flags == .command {
             handler.onEditNote()

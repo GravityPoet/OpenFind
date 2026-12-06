@@ -439,6 +439,79 @@ final class QualityOfLifeTests: XCTestCase {
         loader.hover(a, delay: .milliseconds(20)) { opened.append($0) }; loader.cancel()
         try await Task.sleep(for: .milliseconds(40)); XCTAssertEqual(opened, [a, b])
     }
+    @MainActor func testWorkspaceOpenPreservesExistingTabsAndReusesMatchingTab() throws {
+        let first = folder.appendingPathComponent("First")
+        let second = folder.appendingPathComponent("Second")
+        try FileManager.default.createDirectory(at: first, withIntermediateDirectories: false)
+        try FileManager.default.createDirectory(at: second, withIntermediateDirectories: false)
+        let targetFile = second.appendingPathComponent("note.txt")
+        try Data("hi".utf8).write(to: targetFile)
+
+        let workspace = BrowserWorkspace(volumeLoader: { [] })
+        workspace.current.navigate(first)
+        let firstTabID = workspace.current.id
+
+        workspace.open(location: second, selection: [targetFile])
+        XCTAssertEqual(workspace.tabs.count, 2)
+        XCTAssertNotEqual(workspace.selectedTab, firstTabID)
+        XCTAssertEqual(workspace.current.location.path, second.standardizedFileURL.path)
+        XCTAssertEqual(workspace.current.selection, [targetFile.standardizedFileURL.path])
+
+        let secondTabID = workspace.selectedTab
+        workspace.selectedTab = firstTabID
+        workspace.open(location: second, selection: [targetFile])
+        XCTAssertEqual(workspace.tabs.count, 2)
+        XCTAssertEqual(workspace.selectedTab, secondTabID)
+    }
+    func testBatchRenameNumberedModeOmitsLeadingSpaceWhenPrefixEmpty() throws {
+        let a = try Hit.read(write("alpha.txt"))
+        let b = try Hit.read(write("beta.txt"))
+        let emptyPrefix = try BatchRenames.plan(
+            [a, b],
+            spec: BatchRenameSpec(mode: .number, find: "", text: "", start: 1)
+        )
+        XCTAssertEqual(emptyPrefix.map(\.destination.lastPathComponent), ["1.txt", "2.txt"])
+
+        let paddedPrefix = try BatchRenames.plan(
+            [a, b],
+            spec: BatchRenameSpec(mode: .number, find: "", text: "Photo ", start: 5)
+        )
+        XCTAssertEqual(paddedPrefix.map(\.destination.lastPathComponent), ["Photo 5.txt", "Photo 6.txt"])
+    }
+    @MainActor func testCopyFileNameAndTerminalProviderAndInterfaceScale() async throws {
+        let file = try write("readme-draft.md")
+        let hit = try Hit.read(file)
+        let model = SearchModel()
+        model.navigate(folder)
+        model.hits = [hit]
+        model.selection = [hit.path]
+
+        model.copyFileName()
+        XCTAssertEqual(NSPasteboard.general.string(forType: .string), "readme-draft.md")
+
+        let probe = TerminalPathProbe()
+        BrowserTerminalProvider.configure { url in
+            probe.record(url.path)
+        }
+        defer { BrowserTerminalProvider.reset() }
+
+        model.openInTerminal(file)
+        for _ in 0..<50 {
+            if probe.path != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(probe.path, folder.standardizedFileURL.path)
+
+        XCTAssertLessThan(BrowserInterfaceScale.factor(for: "compact"), BrowserInterfaceScale.factor(for: "standard"))
+        XCTAssertLessThan(BrowserInterfaceScale.factor(for: "standard"), BrowserInterfaceScale.factor(for: "large"))
+    }
+}
+
+private final class TerminalPathProbe: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recorded: String?
+    var path: String? { lock.withLock { recorded } }
+    func record(_ value: String) { lock.withLock { recorded = value } }
 }
 
 private final class CopyProbe: @unchecked Sendable {

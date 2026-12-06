@@ -345,6 +345,40 @@ struct QuickSearchTests {
         #expect(model.results.count == 4 && model.results.allSatisfy { $0.kind == .web })
     }
 
+    @Test func negativeSelectionOffsetAndControlNavigationStaySafe() async throws {
+        let model = QuickSearchViewModel(
+            searchApplications: { _ in [application("Alpha"), application("Beta"), application("Gamma")] },
+            searchSettings: { _ in [] },
+            searchSource: { _, _, _ in .init() }
+        )
+        defer { model.cancel() }
+        model.query = "a"
+        try await waitUntil { !model.isSearching }
+        #expect(model.results.count == 3)
+        model.moveSelection(by: -10)
+        #expect(model.selectedIndex == 2)
+        #expect(model.selectedResult?.name == "Gamma")
+
+        let panel = QuickSearchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                                     backing: .buffered, defer: false)
+        var deltas: [Int] = []
+        panel.onMoveSelection = { deltas.append($0) }
+        #expect(panel.handleCommand(key(kVK_ANSI_N, flags: .control, text: "n")))
+        #expect(panel.handleCommand(key(kVK_ANSI_P, flags: .control, text: "p")))
+        #expect(deltas == [1, -1])
+        panel.close()
+    }
+
+    @Test func fullSearchTransferHandlesSpecialCharactersSafely() async throws {
+        let model = QuickSearchViewModel(searchApplications: { _ in [] }, searchSettings: { _ in [] },
+            searchSource: { _, _, _ in .init() })
+        defer { model.cancel() }
+        model.query = "in 50% #draft [v2]"
+        try await waitUntil { !model.isSearching }
+        let item = try #require(model.selectedResult)
+        #expect(item.action == .fullSearch("content:\"50% #draft [v2]\""))
+    }
+
     private func key(_ code: Int, flags: NSEvent.ModifierFlags = [], text: String = "\r") -> NSEvent {
         NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
                         windowNumber: 0, context: nil, characters: text,

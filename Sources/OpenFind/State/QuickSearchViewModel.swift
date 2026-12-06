@@ -124,7 +124,8 @@ final class QuickSearchViewModel {
                 let definition = await Task.detached { QuickDictionary.definition(for: word) }.value
                 guard !Task.isCancelled, generation == self.searchGeneration else { return }
                 let encodedWord = word.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
-                self.publish([.init(url: URL(string: "dict:///" + encodedWord)!,
+                let url = URL(string: "dict:///" + encodedWord) ?? URL(string: "dict:///")!
+                self.publish([.init(url: url,
                                    name: word, location: definition ?? L("Dictionary"), kind: .command)])
                 self.isSearching = false
                 return
@@ -137,7 +138,9 @@ final class QuickSearchViewModel {
             if command.mode == .terminal {
                 if let terminal = TerminalCommand(input: command.term) {
                     let encoded = terminal.text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
-                    self.publish([.init(url: URL(string: "openfind-action:/terminal?command=\(encoded)")!,
+                    let url = URL(string: "openfind-action:/terminal?command=\(encoded)")
+                        ?? URL(string: "openfind-action:/terminal")!
+                    self.publish([.init(url: url,
                                        name: String(format: L("Run in Selected Terminal Format"),
                                                     LD(TerminalCommandTarget.load().titleKey), terminal.text),
                                        location: LD(TerminalCommandTarget.load().titleKey), kind: .command, action: .terminal(terminal.text))])
@@ -226,8 +229,9 @@ final class QuickSearchViewModel {
                     }
                 }
                 var items = appItems + settingItems + extra.items + fileItems
-                if command.mode == .combined, let value = QuickCalculator.evaluate(command.term),
-                   command.term.contains(where: { "+-*/%".contains($0) }) {
+                if command.mode == .combined,
+                   QuickCalculator.shouldEvaluateInCombinedSearch(command.term),
+                   let value = QuickCalculator.evaluate(command.term) {
                     items.insert(.init(url: URL(string: "openfind-action:/calculator")!, name: value,
                                        location: command.term, kind: .command, action: .copyText(value)), at: 0)
                 }
@@ -309,9 +313,12 @@ final class QuickSearchViewModel {
         default: title = L("Full Search")
         }
         let query = command.fullSearchQuery
-        let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? query
-        return QuickSearchItem(url: URL(string: "openfind-action://full-search/\(encoded)")!,
-                               name: "\(title)：\(command.term)", location: L("Full Search"),
+        let encoded = query.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        let url = URL(string: "openfind-action://full-search/\(encoded)")
+            ?? URL(string: "openfind-action://full-search")!
+        return QuickSearchItem(url: url,
+                               name: String(format: L("Quick Search Transfer Format"), title, command.term),
+                               location: L("Full Search"),
                                kind: .command, action: .fullSearch(query))
     }
 
@@ -322,7 +329,8 @@ final class QuickSearchViewModel {
             loadMoreFiles()
             return
         }
-        selectedIndex = (selectedIndex + offset + results.count) % results.count
+        let count = results.count
+        selectedIndex = ((selectedIndex + offset) % count + count) % count
     }
 
     func selectResult(at index: Int) {

@@ -1596,7 +1596,9 @@ struct SizePredicate: Sendable, Equatable {
         case "k", "kb", "kib", "kilobyte", "kilobytes": 1024
         default: 1
         }
-        return Int64((number * multiplier).rounded())
+        let bytes = number * multiplier
+        guard bytes.isFinite, bytes >= 0, bytes < Double(Int64.max) else { return nil }
+        return Int64(bytes.rounded())
     }
 }
 
@@ -1691,12 +1693,68 @@ struct DatePredicate: Sendable, Equatable {
         ]
         for (prefix, op) in operators where value.hasPrefix(prefix) {
             let dateRaw = String(value.dropFirst(prefix.count))
+            if let relative = parseRelativeAge(dateRaw, op: op, now: now, calendar: calendar) {
+                return relative
+            }
             guard let date = parseDate(dateRaw) else { return nil }
             return DatePredicate(kind: .comparison(op, date))
         }
 
+        if let relative = parseRelativeAge(value, op: .lessThanOrEqual, now: now, calendar: calendar) {
+            return relative
+        }
+
         guard let date = parseDate(value) else { return nil }
         return DatePredicate(kind: .comparison(.equal, date))
+    }
+
+    /// Parses age-based relative durations such as `30d`, `24h`, `2w`, `6m`, or
+    /// `last7d` / `past30d`. For age comparisons (`<30d` = modified less than 30
+    /// days ago), the operator inverts when mapped to a timestamp threshold.
+    private static func parseRelativeAge(
+        _ raw: String,
+        op: ComparisonOperator,
+        now: Date,
+        calendar: Calendar
+    ) -> DatePredicate? {
+        var trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.hasPrefix("last") {
+            trimmed = String(trimmed.dropFirst(4))
+        } else if trimmed.hasPrefix("past") {
+            trimmed = String(trimmed.dropFirst(4))
+        }
+        guard !trimmed.isEmpty else { return nil }
+
+        let pattern = #"^([0-9]+)(min|mins|minute|minutes|m|h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks|mo|mos|month|months|y|yr|yrs|year|years)$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: trimmed, range: NSRange(trimmed.startIndex..., in: trimmed)),
+              let countRange = Range(match.range(at: 1), in: trimmed),
+              let unitRange = Range(match.range(at: 2), in: trimmed),
+              let count = Int(trimmed[countRange]),
+              count > 0, count <= 100_000 else { return nil }
+
+        let unit = String(trimmed[unitRange])
+        let component: Calendar.Component = switch unit {
+        case "m", "min", "mins", "minute", "minutes": .minute
+        case "h", "hr", "hrs", "hour", "hours": .hour
+        case "d", "day", "days": .day
+        case "w", "wk", "wks", "week", "weeks": .weekOfYear
+        case "mo", "mos", "month", "months": .month
+        case "y", "yr", "yrs", "year", "years": .year
+        default: .day
+        }
+        guard let threshold = calendar.date(byAdding: component, value: -count, to: now) else {
+            return nil
+        }
+
+        let mappedOp: ComparisonOperator = switch op {
+        case .lessThan: .greaterThan
+        case .lessThanOrEqual, .equal: .greaterThanOrEqual
+        case .greaterThan: .lessThan
+        case .greaterThanOrEqual: .lessThanOrEqual
+        case .notEqual: .lessThan
+        }
+        return DatePredicate(kind: .comparison(mappedOp, threshold))
     }
 
     private static func parseDate(_ raw: String) -> Date? {

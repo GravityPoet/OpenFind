@@ -3,17 +3,22 @@ import SwiftUI
 
 struct BrowserTabBar: View {
     @ObservedObject var workspace: BrowserWorkspace
+    var uiScale: CGFloat = 1.0
+
     var body: some View {
+        let tabHeight = (30 * uiScale).rounded()
         GeometryReader { geometry in
             let width = min(
-                220, max(120, (geometry.size.width - 44) / CGFloat(workspace.tabs.count)))
+                220 * uiScale, max(120 * uiScale, (geometry.size.width - 44 * uiScale) / CGFloat(workspace.tabs.count)))
             HStack(spacing: 0) {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal) {
                         HStack(spacing: 4) {
                             ForEach(workspace.tabs) { tab in
-                                BrowserTab(workspace: workspace, model: tab, width: width).id(
-                                    tab.id)
+                                BrowserTab(
+                                    workspace: workspace, model: tab,
+                                    width: width, height: tabHeight, uiScale: uiScale
+                                ).id(tab.id)
                             }
                         }.padding(.horizontal, 6).padding(.vertical, 5)
                     }.scrollIndicators(.hidden)
@@ -22,12 +27,12 @@ struct BrowserTabBar: View {
                 Button {
                     workspace.newTab()
                 } label: {
-                    Image(systemName: "plus").font(.system(size: 12, weight: .medium))
-                        .frame(width: 32, height: 30).contentShape(Rectangle())
+                    Image(systemName: "plus").font(.system(size: 12 * uiScale, weight: .medium))
+                        .frame(width: (32 * uiScale).rounded(), height: tabHeight).contentShape(Rectangle())
                 }.buttonStyle(.plain).help(BL("New Tab (⌘T)")).accessibilityLabel(BL("New Tab"))
                     .padding(.trailing, 6)
             }
-        }.frame(height: 40)
+        }.frame(height: (40 * uiScale).rounded())
             .background(Color(nsColor: .windowBackgroundColor))
             .overlay(alignment: .bottom) { Divider() }
     }
@@ -37,6 +42,8 @@ private struct BrowserTab: View {
     @ObservedObject var workspace: BrowserWorkspace
     @ObservedObject var model: SearchModel
     let width: CGFloat
+    let height: CGFloat
+    let uiScale: CGFloat
     @State private var hovering = false
     private var selected: Bool { workspace.selectedTab == model.id }
     var body: some View {
@@ -49,22 +56,22 @@ private struct BrowserTab: View {
                         systemName: model.route == "recents"
                             ? "clock" : model.route.hasPrefix("tag:") ? "tag" : "folder"
                     )
-                    .font(.system(size: 12)).foregroundStyle(.secondary)
-                    Text(model.title).font(.system(size: 12, weight: selected ? .medium : .regular))
+                    .font(.system(size: 12 * uiScale)).foregroundStyle(.secondary)
+                    Text(model.title).font(.system(size: 12 * uiScale, weight: selected ? .medium : .regular))
                         .lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 0)
-                }.padding(.leading, 10).frame(maxWidth: .infinity).frame(height: 30)
+                }.padding(.leading, 10).frame(maxWidth: .infinity).frame(height: height)
                     .contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
             Button {
                 workspace.closeTab(model.id)
             } label: {
-                Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(.secondary).frame(width: 28, height: 30)
+                Image(systemName: "xmark").font(.system(size: 9 * uiScale, weight: .semibold))
+                    .foregroundStyle(.secondary).frame(width: (28 * uiScale).rounded(), height: height)
                     .contentShape(Rectangle())
             }.buttonStyle(.plain).disabled(model.busy).help(BL("Close Tab"))
                 .accessibilityLabel(BLF("Close %@ tab", model.title))
-        }.frame(width: width, height: 30)
+        }.frame(width: width, height: height)
             .background(
                 selected
                     ? Color(nsColor: .controlBackgroundColor)

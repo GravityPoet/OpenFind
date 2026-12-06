@@ -5,14 +5,28 @@ import Quartz
 import UniformTypeIdentifiers
 
 extension Notification.Name { static let focusSearch = Notification.Name("focusSearch") }
+@MainActor public final class BrowserHandle {
+    fileprivate var openHandler: ((URL, [URL]) -> Void)?
+    public init() {}
+    public func open(location: URL, selection: [URL] = []) {
+        openHandler?(location, selection)
+    }
+}
 public struct BrowserRoot: View {
-    public init(location: URL? = nil, selection: [URL] = []) {
+    public init(location: URL? = nil, selection: [URL] = [], handle: BrowserHandle? = nil) {
         let workspace = BrowserWorkspace(sessionDefaults: .standard)
         if let location {
-            workspace.current.location = location.standardizedFileURL
-            workspace.current.route = location.standardizedFileURL.path
-            workspace.current.query = ""
-            workspace.current.selection = Set(selection.map(\.path))
+            if workspace.restoredSession {
+                workspace.open(location: location, selection: selection)
+            } else {
+                workspace.current.location = location.standardizedFileURL
+                workspace.current.route = location.standardizedFileURL.path
+                workspace.current.query = ""
+                workspace.current.selection = Set(selection.map { $0.standardizedFileURL.path })
+            }
+        }
+        handle?.openHandler = { [weak workspace] location, selection in
+            workspace?.open(location: location, selection: selection)
         }
         _workspace = StateObject(wrappedValue: workspace)
     }
@@ -34,6 +48,7 @@ struct BrowserView: View {
     @State private var browserWindow: NSWindow?
     @State private var iconSize: Double = 64
     @State private var gridColumns = 5
+    @State private var uiScale: CGFloat = BrowserInterfaceScale.current()
     private let tags = SidebarTags.values
     var body: some View {
         NavigationSplitView {
@@ -50,7 +65,7 @@ struct BrowserView: View {
             ).equatable()
         } detail: {
             VStack(spacing: 0) {
-                if workspace.tabs.count > 1 { BrowserTabBar(workspace: workspace) }
+                if workspace.tabs.count > 1 { BrowserTabBar(workspace: workspace, uiScale: uiScale) }
                 if model.isSearch { searchScopeBar }
                 if let error = model.error {
                     HStack {
@@ -60,7 +75,7 @@ struct BrowserView: View {
                             model.error = nil
                         } label: {
                             Image(systemName: "xmark")
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.plain).accessibilityLabel(BL("Dismiss"))
                     }.padding(12).background(Color(nsColor: .controlBackgroundColor)); Divider()
                 }
                 fileContent
@@ -81,12 +96,12 @@ struct BrowserView: View {
                             model.goBack()
                         } label: {
                             Image(systemName: "chevron.left")
-                        }.disabled(model.backStack.isEmpty).help(BL("Back"))
+                        }.disabled(model.backStack.isEmpty).help(BL("Back")).accessibilityLabel(BL("Back"))
                         Button {
                             model.goForward()
                         } label: {
                             Image(systemName: "chevron.right")
-                        }.disabled(model.forwardStack.isEmpty).help(BL("Forward"))
+                        }.disabled(model.forwardStack.isEmpty).help(BL("Forward")).accessibilityLabel(BL("Forward"))
                     }
                 }
                 ToolbarItem {
@@ -103,26 +118,26 @@ struct BrowserView: View {
                         Toggle(BL("Show Hidden Files"), isOn: $model.showHidden)
                     } label: {
                         Image(systemName: "arrow.up.arrow.down")
-                    }.help(BL("Sort"))
+                    }.help(BL("Sort")).accessibilityLabel(BL("Sort"))
                 }
                 ToolbarItem {
                     ShareLink(items: model.selectedItems.map(\.url)) {
                         Image(systemName: "square.and.arrow.up")
-                    }.disabled(model.selection.isEmpty).help(BL("Share"))
+                    }.disabled(model.selection.isEmpty).help(BL("Share")).accessibilityLabel(BL("Share"))
                 }
                 ToolbarItem {
                     Menu {
                         ForEach(tags, id: \.0) { name, _ in Button(BL(name)) { model.tag(name) } }
                     } label: {
                         Image(systemName: "tag")
-                    }.disabled(model.selection.isEmpty).help(BL("Tags"))
+                    }.disabled(model.selection.isEmpty).help(BL("Tags")).accessibilityLabel(BL("Tags"))
                 }
                 ToolbarItem {
                     Menu {
                         actions
                     } label: {
                         Image(systemName: "ellipsis")
-                    }.help(BL("Actions"))
+                    }.help(BL("Actions")).accessibilityLabel(BL("Actions"))
                 }
             }
             .searchable(text: $model.query, placement: .toolbar, prompt: BL("Search"))
@@ -142,6 +157,7 @@ struct BrowserView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .focusSearch)) { _ in
             fileNavigationActive = false; model.sort = .relevance; keyboardFocus = .search
+            focusToolbarSearch()
         }
         .onReceive(
             NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)
@@ -149,6 +165,12 @@ struct BrowserView: View {
         .onReceive(
             NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)
         ) { _ in workspace.refreshVolumes() }
+        .onReceive(
+            NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+        ) { _ in
+            let updated = BrowserInterfaceScale.current()
+            if updated != uiScale { uiScale = updated }
+        }
         .onChange(of: model.viewMode) { _, _ in
             model.cancelRename()
             model.extraHits = []; model.selection.formIntersection(Set(model.hits.map(\.path)))
@@ -191,25 +213,73 @@ struct BrowserView: View {
                 if command == .new { workspace.newTab() } else { workspace.reopenClosedTab() }
                 return nil
             }
-            if browserWindow.attachedSheet == nil, !browserWindow.isSheet,
-                model.preview == nil, !model.busy, event.modifierFlags.contains(.command),
-                event.modifierFlags.intersection([.control, .option]).isEmpty
-            {
-                if event.keyCode == 5, event.modifierFlags.contains(.shift), model.renaming == nil {
-                    model.goToFolder(); return nil
+            let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+            let char = event.charactersIgnoringModifiers?.lowercased()
+            let editingText = browserWindow.firstResponder is NSTextView
+            if browserWindow.attachedSheet == nil, !browserWindow.isSheet, model.preview == nil {
+                if flags == .command, char == "w", workspace.tabs.count > 1, !model.busy {
+                    workspace.closeTab(workspace.current.id); return nil
                 }
-                if event.keyCode == 6, !(browserWindow.firstResponder is NSTextView) {
-                    if event.modifierFlags.contains(.shift) { model.redo() } else { model.undo() }
-                    return nil
+                if flags == .command, char == "f", model.renaming == nil {
+                    NotificationCenter.default.post(name: .focusSearch, object: nil); return nil
+                }
+                if flags == [.command, .shift], char == ".", !editingText {
+                    model.showHidden.toggle(); return nil
+                }
+                if !model.busy {
+                    if flags == [.command, .shift], char == "g", model.renaming == nil {
+                        model.goToFolder(); return nil
+                    }
+                    if flags == [.command, .shift], char == "n", !editingText, model.canWriteHere {
+                        model.newFolder(); return nil
+                    }
+                    if (flags == .command || flags == [.command, .shift]), char == "z", !editingText {
+                        if flags.contains(.shift) { model.redo() } else { model.undo() }
+                        return nil
+                    }
+                    if flags == .command, !editingText {
+                        if char == "[" { model.goBack(); return nil }
+                        if char == "]" { model.goForward(); return nil }
+                        if event.keyCode == 126, model.location.path != "/" {
+                            model.navigate(model.location.deletingLastPathComponent()); return nil
+                        }
+                    }
                 }
             }
             if searchFocused && event.keyCode == 125 && !model.sortedHits.isEmpty {
                 focusFiles(); model.selection = [model.sortedHits[0].path]; return nil
             }
-            guard NSApp.keyWindow?.isSheet != true, model.preview == nil,
-                fileNavigationActive && !searchFocused,
-                !(NSApp.keyWindow?.firstResponder is NSTextView)
+            guard NSApp.keyWindow?.isSheet != true, browserWindow.attachedSheet == nil,
+                model.preview == nil, fileNavigationActive && !searchFocused, !editingText
             else { return event }
+            if flags == .command || flags == [.command, .option] || flags == [.command, .shift] {
+                if flags == .command, char == "c", !model.selection.isEmpty {
+                    model.copy(); return nil
+                }
+                if (flags == [.command, .option] || flags == [.command, .shift]), char == "c",
+                    !model.selection.isEmpty
+                {
+                    model.copyPath(); return nil
+                }
+                if flags == .command, char == "v", model.canWriteHere, !model.busy {
+                    model.paste(move: false); return nil
+                }
+                if flags == [.command, .option], char == "v", model.canWriteHere, !model.busy {
+                    model.paste(move: true); return nil
+                }
+                if flags == .command, char == "d", !model.selection.isEmpty, !model.busy {
+                    model.duplicate(); return nil
+                }
+                if flags == .command, char == "i", !model.selection.isEmpty {
+                    model.info(); return nil
+                }
+                if flags == .command, char == "o", !model.selection.isEmpty {
+                    model.open(); return nil
+                }
+                if flags == .command, event.keyCode == 51, !model.selection.isEmpty, !model.busy {
+                    model.trash(); return nil
+                }
+            }
             if event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
                 if event.keyCode == 49 { model.preview = model.selected; return nil }
                 if event.keyCode == 36 { model.rename(); return nil }
@@ -246,7 +316,7 @@ struct BrowserView: View {
                 Text(BL("Any Kind")).tag(""); Text(BL("Folder")).tag("dir"); Text(BL("Document")).tag("doc");
                 Text(BL("Image")).tag("image"); Text(BL("Movie")).tag("video"); Text(BL("Audio")).tag("audio")
             }.labelsHidden().frame(width: 130)
-        }.font(.system(size: 12)).padding(.horizontal, 16).padding(.vertical, 7).background(
+        }.font(.system(size: 12 * uiScale)).padding(.horizontal, 16).padding(.vertical, 7).background(
             Color(nsColor: .controlBackgroundColor))
     }
     @ViewBuilder private var fileContent: some View {
@@ -331,7 +401,7 @@ struct BrowserView: View {
     private var fileTable: some View {
         FileList(
             model: model, focusFiles: focusFiles, newTab: { workspace.newTab($0) },
-            addFavorite: { workspace.addFavorite($0) })
+            addFavorite: { workspace.addFavorite($0) }, uiScale: uiScale)
     }
     private var pathBar: some View {
         VStack(spacing: 0) {
@@ -351,17 +421,17 @@ struct BrowserView: View {
                                     Image(
                                         systemName: url.path == "/"
                                             ? "internaldrive" : "folder.fill"
-                                    ).font(.system(size: 11));
+                                    ).font(.system(size: 11 * uiScale));
                                     Text(url.path == "/" ? BL("Macintosh HD") : url.lastPathComponent)
                                 }
                             }.buttonStyle(.plain)
                             if url != model.ancestors.last {
-                                Image(systemName: "chevron.right").font(.system(size: 8))
+                                Image(systemName: "chevron.right").font(.system(size: 8 * uiScale))
                                     .foregroundStyle(.tertiary)
                             }
                         }
                     }
-                }.font(.system(size: 11)).padding(.horizontal, 12).padding(.vertical, 6)
+                }.font(.system(size: 11 * uiScale)).padding(.horizontal, 12).padding(.vertical, 6)
             }
         }.background(Color(nsColor: .windowBackgroundColor))
     }
@@ -397,8 +467,8 @@ struct BrowserView: View {
                     BL("Icon Size"));
                 Image(systemName: "square").font(.system(size: 13))
             }
-        }.font(.system(size: 11)).foregroundStyle(.secondary).padding(.horizontal, 14).frame(
-            height: 28
+        }.font(.system(size: 11 * uiScale)).foregroundStyle(.secondary).padding(.horizontal, 14).frame(
+            height: (28 * uiScale).rounded()
         ).background(Color(nsColor: .windowBackgroundColor))
     }
     @ViewBuilder private var backgroundActions: some View {
@@ -409,6 +479,7 @@ struct BrowserView: View {
             model.busy || !model.canWriteHere)
         Divider()
         Button(BL("Open in New Tab")) { workspace.newTab(model.location) }.disabled(!model.canWriteHere)
+        Button(BL("Open in Terminal")) { model.openInTerminal(model.location) }.disabled(!model.canWriteHere)
         Button(BL("Add Folder to Sidebar")) { workspace.addFavorite(model.location) }.disabled(
             !model.canWriteHere)
         Divider()
@@ -440,6 +511,7 @@ struct BrowserView: View {
         Button(BL("Rename…")) { model.renameItems() }.disabled(model.selection.isEmpty || model.busy)
         Button(BL("Duplicate")) { model.duplicate() }.disabled(model.selection.isEmpty || model.busy)
         Button(BL("Copy")) { model.copy() }.disabled(model.selection.isEmpty)
+        Button(BL("Copy File Name")) { model.copyFileName() }.disabled(model.selection.isEmpty)
         Button(BL("Copy Path")) { model.copyPath() }.disabled(model.selection.isEmpty)
         Button(BL("Paste Items")) { model.paste() }.disabled(model.busy || !model.canWriteHere)
         Button(BL("Move Items Here")) { model.paste(move: true) }.disabled(
@@ -451,6 +523,7 @@ struct BrowserView: View {
             workspace.addFavorite(
                 model.selected?.isFolder == true ? model.selected!.url : model.location)
         }
+        Button(BL("Open in Terminal")) { model.openInTerminal() }
         Button(BL("Show in Finder")) { model.reveal() }.disabled(model.selection.isEmpty)
         Divider()
         Button(BL("Move to Trash")) { model.trash() }.disabled(model.selection.isEmpty || model.busy)
@@ -461,24 +534,30 @@ struct BrowserView: View {
         Button(BL("Open in New Tab")) { workspace.newTab(hit.url) }.disabled(!hit.isFolder)
         Button(BL("Quick Look")) { model.preview = hit }
         Button(BL("Open Enclosing Folder")) { model.navigate(hit.url.deletingLastPathComponent()) }
+        Button(BL("Open in Terminal")) {
+            model.openInTerminal(hit.isFolder ? hit.url : hit.url.deletingLastPathComponent())
+        }
         Divider()
         Button(BL("Get Info")) {
             contextual(hit); model.info()
         }
         Button(BL("Rename…")) {
             contextual(hit); model.renameItems()
-        }
+        }.disabled(model.busy)
         Button(BL("Compress")) {
             contextual(hit); model.compress()
         }.disabled(model.busy || !model.canWriteHere)
         Button(BL("Extract ZIP")) {
             contextual(hit); model.extract()
-        }.disabled(model.busy || hit.url.pathExtension.lowercased() != "zip")
+        }.disabled(model.busy || !model.canWriteHere || hit.url.pathExtension.lowercased() != "zip")
         Button(BL("Duplicate")) {
             contextual(hit); model.duplicate()
-        }
+        }.disabled(model.busy)
         Button(BL("Copy")) {
             contextual(hit); model.copy()
+        }
+        Button(BL("Copy File Name")) {
+            contextual(hit); model.copyFileName()
         }
         Button(BL("Copy Path")) {
             contextual(hit); model.copyPath()
@@ -489,14 +568,32 @@ struct BrowserView: View {
                     contextual(hit); model.tag(name)
                 }
             }
-        }
+        }.disabled(model.busy)
         Divider()
         Button(BL("Move to Trash")) {
             contextual(hit); model.trash()
-        }
+        }.disabled(model.busy)
     }
     private func contextual(_ hit: Hit) {
         if !model.selection.contains(hit.path) { model.selection = [hit.path] }
+    }
+    private func focusToolbarSearch() {
+        guard let browserWindow else { return }
+        if let searchItem = browserWindow.toolbar?.items.compactMap({ $0 as? NSSearchToolbarItem }).first {
+            searchItem.beginSearchInteraction()
+            return
+        }
+        func findSearchField(in view: NSView) -> NSSearchField? {
+            if let field = view as? NSSearchField { return field }
+            for subview in view.subviews {
+                if let found = findSearchField(in: subview) { return found }
+            }
+            return nil
+        }
+        if let root = browserWindow.contentView?.superview,
+           let field = findSearchField(in: root) {
+            browserWindow.makeFirstResponder(field)
+        }
     }
     private func focusFiles() {
         keyboardFocus = nil; fileNavigationActive = true
@@ -517,10 +614,11 @@ struct BrowserView: View {
 
 struct QuickLook: NSViewRepresentable {
     let url: URL
-    func makeNSView(context: Context) -> QLPreviewView {
-        QLPreviewView(frame: .zero, style: .normal)!
+    func makeNSView(context: Context) -> NSView {
+        QLPreviewView(frame: .zero, style: .normal) ?? NSView(frame: .zero)
     }
-    func updateNSView(_ view: QLPreviewView, context: Context) {
-        if (view.previewItem as? NSURL) != url as NSURL { view.previewItem = url as NSURL }
+    func updateNSView(_ view: NSView, context: Context) {
+        guard let preview = view as? QLPreviewView else { return }
+        if (preview.previewItem as? NSURL) != url as NSURL { preview.previewItem = url as NSURL }
     }
 }

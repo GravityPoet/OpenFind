@@ -167,4 +167,20 @@ struct ImageContentSearchTests {
             name: "picture.png", path: "/tmp/project/node_modules/picture.png", isDirectory: false, size: 100
         ) == nil)
     }
+
+    @Test func recognizesTextInsideTIFFImages() throws {
+        let fixture = try Fixture()
+        defer { fixture.recycle() }
+        let url = fixture.root.appendingPathComponent("scan.tiff")
+        let pngData = try imageData(lines: ["发票编号 88421", "TIFF Scan"])
+        let image = try #require(NSImage(data: pngData))
+        let tiffData = try #require(image.tiffRepresentation)
+        try tiffData.write(to: url)
+
+        #expect(DocumentTextExtractor.isKnownSearchableContent(name: "scan.tif", isDirectory: false))
+        #expect(DocumentTextExtractor.mayExpandDuringExtraction(name: "scan.tiff"))
+        let extracted = try #require(DocumentTextExtractor.extract(from: url, maxFileSize: 16 * 1_024 * 1_024))
+        #expect(extracted.source == .imageText)
+        #expect(extracted.text.contains("88421"))
+    }
 }

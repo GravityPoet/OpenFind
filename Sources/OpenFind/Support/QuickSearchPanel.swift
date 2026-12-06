@@ -35,6 +35,15 @@ final class QuickSearchPanel: NSPanel {
             onOpenNumber?(digit - 1)
             return true
         }
+        let char = event.charactersIgnoringModifiers?.lowercased()
+        if flags == .command {
+            if char == "w" { onClose?(); return true }
+            if char == "y" { return onQuickLook?(true) == true }
+        }
+        if flags == .control {
+            if char == "n" { onMoveSelection?(1); return true }
+            if char == "p" { onMoveSelection?(-1); return true }
+        }
         switch (Int(event.keyCode), flags) {
         case (kVK_Escape, []), (kVK_ANSI_W, .command): onClose?()
         case (kVK_DownArrow, []): onMoveSelection?(1)

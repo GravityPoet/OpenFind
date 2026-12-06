@@ -315,9 +315,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc func showFileBrowser(_ sender: Any?) {
+        FileBrowserController.shared.show()
+    }
+
+    func prepareForFileBrowserPresentation() {
         quickSearchWindow?.close()
         enterForegroundMode(resumesSearch: false)
-        FileBrowserController.shared.show()
+    }
+
+    func fileBrowserDidClose() {
+        if !hasVisiblePrimaryWindow {
+            enterBackgroundMode()
+        }
     }
 
     @objc func showQuickSearch(_ sender: Any? = nil) {
@@ -568,7 +577,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 systemImage: "moon.zzz",
                 title: L("Guide Keep Awake Title"),
                 detail: L("Guide Keep Awake Detail"),
-                shortcut: AwakeHotKeyAction.toggleSession.defaultShortcut.displayText
+                shortcut: awakeHotKeys.binding(for: .toggleSession)?.shortcut.displayText
+                    ?? AwakeHotKeyAction.toggleSession.defaultShortcut.displayText
             ),
             FirstRunCapability(
                 id: .driveAlive,
@@ -689,4 +699,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 extension Notification.Name {
     static let openFindFocusSearch = Notification.Name("OpenFind.focusSearch")
     static let openFindShowWelcome = Notification.Name("OpenFind.showWelcome")
+    static let openFindTogglePreview = Notification.Name("OpenFind.togglePreview")
 }

@@ -19,6 +19,8 @@ struct ContentView: View {
     @State private var completeFirstRunOnDismiss = false
     @AppStorage(FirstRunGuideStore.completionKey)
     private var hasCompletedFirstRunGuide = false
+    @AppStorage("OpenFind.fullSearch.showPreviewV1")
+    private var showPreview = false
     /// Empty means preserve engine relevance order. Once the user selects a
     /// table column, keep that explicit order during and after every refresh.
     @State private var sortOrder: [KeyPathComparator<SearchResult>] = []
@@ -35,7 +37,7 @@ struct ContentView: View {
 
             Divider()
 
-            FilterBar(viewModel: viewModel)
+            FilterBar(viewModel: viewModel, showPreview: $showPreview)
 
             Divider()
 
@@ -79,6 +81,9 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .openFindShowWelcome)) { _ in
             isFirstRunGuidePresented = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openFindTogglePreview)) { _ in
+            showPreview.toggle()
         }
         .onChange(of: selection) {
             quickLook.update(items: selectedURLs)
@@ -131,16 +136,40 @@ struct ContentView: View {
         } else if viewModel.results.isEmpty && !viewModel.isSearching {
             noResultsView
         } else {
-            ResultsTable(
-                results: sortedResults,
-                metadataAvailable: !viewModel.indexStats.isMetadataEnriching,
-                selection: $selection,
-                sortOrder: $sortOrder,
-                focusedTarget: $focusedTarget,
-                onQuickLook: { quickLook.toggle(items: $0) },
-                onMoveToTrash: { viewModel.moveResultsToTrash($0) }
-            )
+            if showPreview {
+                HSplitView {
+                    resultsTableView
+                        .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+                    SearchResultPreviewPane(
+                        result: primarySelectedResult,
+                        selectedCount: selection.count,
+                        query: viewModel.options.query,
+                        metadataAvailable: !viewModel.indexStats.isMetadataEnriching,
+                        onQuickLook: { quickLook.toggle(items: $0) }
+                    )
+                    .frame(minWidth: 260, idealWidth: 300, maxWidth: 420, maxHeight: .infinity)
+                }
+            } else {
+                resultsTableView
+            }
         }
+    }
+
+    private var resultsTableView: some View {
+        ResultsTable(
+            results: sortedResults,
+            metadataAvailable: !viewModel.indexStats.isMetadataEnriching,
+            selection: $selection,
+            sortOrder: $sortOrder,
+            focusedTarget: $focusedTarget,
+            onQuickLook: { quickLook.toggle(items: $0) },
+            onMoveToTrash: { viewModel.moveResultsToTrash($0) }
+        )
+    }
+
+    private var primarySelectedResult: SearchResult? {
+        guard !selection.isEmpty else { return nil }
+        return sortedResults.first { selection.contains($0.id) }
     }
 
     @ViewBuilder

@@ -66,6 +66,23 @@ struct SettingsPaneTests {
             .search, .clipboard, .keepAwake, .triggers, .driveAlive, .keyboardCleaning,
         ])
     }
+
+    @Test func settingsSearchIndexRoutesBilingualKeywordsToExpectedPanes() {
+        #expect(SettingsSearchIndex.matches(for: "ghostty").first?.pane == .search)
+        #expect(SettingsSearchIndex.matches(for: "终端").first?.pane == .search)
+        #expect(SettingsSearchIndex.matches(for: "ocr").first?.pane == .clipboard)
+        #expect(SettingsSearchIndex.matches(for: "剪贴板").first?.pane == .clipboard)
+        #expect(SettingsSearchIndex.matches(for: "clamshell").first?.pane == .keepAwake)
+        #expect(SettingsSearchIndex.matches(for: "合盖").first?.pane == .keepAwake)
+        #expect(SettingsSearchIndex.matches(for: "wifi").first?.pane == .triggers)
+        #expect(SettingsSearchIndex.matches(for: "触发器").first?.pane == .triggers)
+        #expect(SettingsSearchIndex.matches(for: "heartbeat").first?.pane == .driveAlive)
+        #expect(SettingsSearchIndex.matches(for: "外接硬盘").first?.pane == .driveAlive)
+        #expect(SettingsSearchIndex.matches(for: "wipe").first?.pane == .keyboardCleaning)
+        #expect(SettingsSearchIndex.matches(for: "键盘清洁").first?.pane == .keyboardCleaning)
+        #expect(SettingsSearchIndex.matches(for: "   ").isEmpty)
+        #expect(SettingsSearchIndex.matches(for: "zzzz-no-such-setting").isEmpty)
+    }
 }
 
 private struct SettingsPageDraftFixture: View {

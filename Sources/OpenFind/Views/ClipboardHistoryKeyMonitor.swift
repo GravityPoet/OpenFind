@@ -29,7 +29,7 @@ struct ClipboardHistoryKeyMonitor: NSViewRepresentable {
     let onTogglePreview: () -> Void
     let onDelete: () -> Void
     let onClear: (Bool) -> Void
-    let onUndo: () -> Void
+    let onUndo: () -> Bool
     let onEscape: () -> Void
     let onBeginSearch: (String) -> Void
     let onQuickAction: (Int, ClipboardQuickAction) -> Void

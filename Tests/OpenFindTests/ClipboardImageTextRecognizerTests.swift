@@ -32,4 +32,29 @@ struct ClipboardImageTextRecognizerTests {
 
         #expect(recognized?.contains(expectedText) == true)
     }
+
+    @MainActor
+    @Test func recognizesMixedChineseAndEnglishTextWithoutGarblingChinese() async throws {
+        let image = NSImage(size: NSSize(width: 640, height: 80))
+        image.lockFocus()
+        NSColor.white.setFill()
+        NSBezierPath(rect: NSRect(origin: .zero, size: image.size)).fill()
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 22),
+            .foregroundColor: NSColor.black,
+        ]
+        let sourceText = "14:30 OpenFind 下午三点开会"
+        (sourceText as NSString).draw(at: NSPoint(x: 16, y: 24), withAttributes: attributes)
+        image.unlockFocus()
+        let tiffData = try #require(image.tiffRepresentation)
+        let bitmap = try #require(NSBitmapImageRep(data: tiffData))
+        let imageData = try #require(bitmap.representation(using: .png, properties: [:]))
+
+        let recognized = await VisionClipboardImageTextRecognizer().recognizeText(
+            in: imageData
+        )
+
+        #expect(recognized?.contains("OpenFind") == true)
+        #expect(recognized?.contains("下午三点开会") == true)
+    }
 }

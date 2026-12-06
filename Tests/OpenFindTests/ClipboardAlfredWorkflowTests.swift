@@ -840,7 +840,7 @@ struct ClipboardAlfredWorkflowTests {
                 onTogglePreview: {},
                 onDelete: {},
                 onClear: { _ in },
-                onUndo: {},
+                onUndo: { false },
                 onEscape: {},
                 onBeginSearch: { _ in },
                 onQuickAction: { _, _ in },
@@ -910,7 +910,7 @@ struct ClipboardAlfredWorkflowTests {
             onTogglePreview: { previewToggleCount += 1 },
             onDelete: {},
             onClear: { _ in },
-            onUndo: {},
+            onUndo: { false },
             onEscape: {},
             onBeginSearch: { _ in },
             onQuickAction: { _, _ in },
@@ -932,6 +932,63 @@ struct ClipboardAlfredWorkflowTests {
         #expect(previewToggleCount == 0)
         #expect(coordinator.handle(optionSpace) == nil)
         #expect(previewToggleCount == 1)
+    }
+
+    @Test func commandZPassesThroughToSearchFieldWhenNoDeletionUndoIsPending() throws {
+        let panel = ClipboardHistoryPanel(
+            contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
+            styleMask: .borderless,
+            backing: .buffered,
+            defer: false
+        )
+        let hostView = NSView(frame: panel.contentView?.bounds ?? .zero)
+        panel.contentView = hostView
+        panel.orderFront(nil)
+        defer { panel.orderOut(nil) }
+
+        var pendingDeletionUndo = false
+        panel.onUndo = { pendingDeletionUndo }
+        let commandZ = try #require(keyEvent(keyCode: kVK_ANSI_Z, characters: "z"))
+        #expect(!panel.performKeyEquivalent(with: commandZ))
+
+        pendingDeletionUndo = true
+        #expect(panel.performKeyEquivalent(with: commandZ))
+
+        let coordinator = ClipboardHistoryKeyMonitor.Coordinator()
+        coordinator.hostView = hostView
+        coordinator.handler = ClipboardHistoryKeyMonitor(
+            isPanelPresented: true,
+            isSearchPresented: true,
+            isActionPanelPresented: false,
+            isNoteEditorPresented: false,
+            pinShortcut: ClipboardPreferences.defaultPinShortcut,
+            deleteShortcut: ClipboardPreferences.defaultDeleteShortcut,
+            previewShortcut: ClipboardPreferences.defaultPreviewShortcut,
+            onMove: { _ in },
+            onSelectBoundary: { _ in },
+            onExtend: { _ in },
+            onExtendBoundary: { _ in },
+            onDefaultAction: {},
+            onPaste: { _ in },
+            onCopyPlainText: {},
+            onTogglePin: {},
+            onSaveForReuse: {},
+            onEditNote: {},
+            onToggleActions: {},
+            onTogglePreview: {},
+            onDelete: {},
+            onClear: { _ in },
+            onUndo: { pendingDeletionUndo },
+            onEscape: {},
+            onBeginSearch: { _ in },
+            onQuickAction: { _, _ in },
+            onPinnedAction: { _, _ in }
+        )
+
+        pendingDeletionUndo = false
+        #expect(coordinator.handle(commandZ) === commandZ)
+        pendingDeletionUndo = true
+        #expect(coordinator.handle(commandZ) == nil)
     }
 
     private func testWindow(identifier: String?) -> NSWindow {

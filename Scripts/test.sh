@@ -79,22 +79,22 @@ for test_arg in "$@"; do
 done
 if [ -n "${OPENFIND_TEST_SCRATCH_PATH:-}" ]; then
     if [ "${#build_args[@]}" -gt 0 ]; then
-        xcrun --sdk macosx swift test \
+        xcrun --sdk macosx swift test list \
             --scratch-path "$OPENFIND_TEST_SCRATCH_PATH" \
             "${build_args[@]}" \
-            --list-tests > "$TEST_ROOT/list-tests.log"
+            > "$TEST_ROOT/list-tests.log"
     else
-        xcrun --sdk macosx swift test \
+        xcrun --sdk macosx swift test list \
             --scratch-path "$OPENFIND_TEST_SCRATCH_PATH" \
-            --list-tests > "$TEST_ROOT/list-tests.log"
+            > "$TEST_ROOT/list-tests.log"
     fi
 else
     if [ "${#build_args[@]}" -gt 0 ]; then
-        xcrun --sdk macosx swift test \
+        xcrun --sdk macosx swift test list \
             "${build_args[@]}" \
-            --list-tests > "$TEST_ROOT/list-tests.log"
+            > "$TEST_ROOT/list-tests.log"
     else
-        xcrun --sdk macosx swift test --list-tests > "$TEST_ROOT/list-tests.log"
+        xcrun --sdk macosx swift test list > "$TEST_ROOT/list-tests.log"
     fi
 fi
 

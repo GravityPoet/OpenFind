@@ -14,12 +14,14 @@ struct QuickLookBrowser: View {
                         Image(systemName: "chevron.left")
                     }
                     .disabled(!model.canAdvancePreview(-1)).help(BL("Previous file"))
+                    .accessibilityLabel(BL("Previous file"))
                     Button {
                         model.advancePreview(1)
                     } label: {
                         Image(systemName: "chevron.right")
                     }
                     .disabled(!model.canAdvancePreview(1)).help(BL("Next file"))
+                    .accessibilityLabel(BL("Next file"))
                     Text(hit.name).font(.headline).lineLimit(1)
                     Spacer()
                     Text(model.previewPosition).foregroundStyle(.secondary).monospacedDigit()
@@ -35,6 +37,7 @@ struct QuickLookBrowser: View {
         .onAppear {
             keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
                 guard model.preview != nil,
+                    NSApp.keyWindow?.isSheet == true,
                     event.modifierFlags.intersection([.command, .option, .control]).isEmpty
                 else { return event }
                 if let editor = NSApp.keyWindow?.firstResponder as? NSTextView, editor.isEditable {

@@ -64,7 +64,12 @@ struct AppCommands: Commands {
                     viewModel.addScope(url)
                 }
             }
-            .keyboardShortcut("o", modifiers: .command)
+            .keyboardShortcut("o", modifiers: [.command, .shift])
+
+            Button(L("Toggle Preview Pane")) {
+                NotificationCenter.default.post(name: .openFindTogglePreview, object: nil)
+            }
+            .keyboardShortcut("p", modifiers: [.command, .option])
 
             Divider()
 
@@ -114,6 +119,14 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut("s", modifiers: .command)
             .disabled(!clipboardStore.isPanelPresented || clipboardStore.selectedEntry == nil)
+        }
+
+        CommandGroup(after: .help) {
+            Button(L("Report Issue / Feedback...")) {
+                if let url = URL(string: "https://github.com/GravityPoet/OpenFind/issues") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
         }
     }
 

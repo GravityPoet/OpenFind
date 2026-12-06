@@ -78,7 +78,7 @@ struct ResultsTable: View {
         }
         .focused($focusedTarget, equals: .results)
         .contextMenu(forSelectionType: SearchResult.ID.self) { ids in
-            let urls = Array(ids)
+            let urls = orderedURLs(for: ids)
             if !urls.isEmpty {
                 Button(L("Open")) { urls.forEach(FileActions.open) }
                     .keyboardShortcut("o", modifiers: .command)
@@ -94,20 +94,152 @@ struct ResultsTable: View {
                     .keyboardShortcut(.space, modifiers: [])
                 Divider()
                 Button(L("Manage in File Browser")) {
-                    if let first = urls.first { FileBrowserController.shared.show(location: first.deletingLastPathComponent(), selected: urls) }
+                    if let first = urls.first {
+                        FileBrowserController.shared.show(
+                            location: first.deletingLastPathComponent(),
+                            selected: urls
+                        )
+                    }
                 }
                 Divider()
                 Button(L("Move to Trash"), role: .destructive) { onMoveToTrash(urls) }
                     .keyboardShortcut(.delete, modifiers: .command)
             }
         } primaryAction: { ids in
-            if let first = ids.first { FileActions.open(first) }
+            let urls = orderedURLs(for: ids)
+            urls.forEach(FileActions.open)
         }
         .onKeyPress(.space) {
-            let urls = results.compactMap { selection.contains($0.id) ? $0.url : nil }
+            let urls = orderedURLs(for: selection)
             guard !urls.isEmpty else { return .ignored }
             onQuickLook(urls)
             return .handled
+        }
+        .background {
+            ResultsTableKeyMonitor(
+                isActive: focusedTarget == .results && !selection.isEmpty,
+                selectedURLs: { orderedURLs(for: selection) },
+                onQuickLook: onQuickLook,
+                onMoveToTrash: onMoveToTrash
+            )
+            .frame(width: 0, height: 0)
+        }
+    }
+
+    private func orderedURLs(for ids: Set<SearchResult.ID>) -> [URL] {
+        guard !ids.isEmpty else { return [] }
+        return results.compactMap { ids.contains($0.id) ? $0.url : nil }
+    }
+}
+
+private struct ResultsTableKeyMonitor: NSViewRepresentable {
+    let isActive: Bool
+    let selectedURLs: () -> [URL]
+    let onQuickLook: ([URL]) -> Void
+    let onMoveToTrash: ([URL]) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(frame: .zero)
+        context.coordinator.update(
+            hostView: view,
+            isActive: isActive,
+            selectedURLs: selectedURLs,
+            onQuickLook: onQuickLook,
+            onMoveToTrash: onMoveToTrash
+        )
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.update(
+            hostView: nsView,
+            isActive: isActive,
+            selectedURLs: selectedURLs,
+            onQuickLook: onQuickLook,
+            onMoveToTrash: onMoveToTrash
+        )
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        coordinator.stop()
+    }
+
+    @MainActor
+    final class Coordinator {
+        private weak var hostView: NSView?
+        private var isActive = false
+        private var selectedURLs: () -> [URL] = { [] }
+        private var onQuickLook: ([URL]) -> Void = { _ in }
+        private var onMoveToTrash: ([URL]) -> Void = { _ in }
+        private var monitor: Any?
+
+        func update(
+            hostView: NSView,
+            isActive: Bool,
+            selectedURLs: @escaping () -> [URL],
+            onQuickLook: @escaping ([URL]) -> Void,
+            onMoveToTrash: @escaping ([URL]) -> Void
+        ) {
+            self.hostView = hostView
+            self.isActive = isActive
+            self.selectedURLs = selectedURLs
+            self.onQuickLook = onQuickLook
+            self.onMoveToTrash = onMoveToTrash
+            guard monitor == nil else { return }
+
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, self.handle(event) else { return event }
+                return nil
+            }
+        }
+
+        private func handle(_ event: NSEvent) -> Bool {
+            guard isActive,
+                  let window = hostView?.window,
+                  window === NSApp.keyWindow,
+                  window.attachedSheet == nil,
+                  !(window.firstResponder is NSTextView) else {
+                return false
+            }
+            let urls = selectedURLs()
+            guard !urls.isEmpty else { return false }
+            let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            let char = event.charactersIgnoringModifiers?.lowercased()
+
+            if flags == .command {
+                if char == "o" {
+                    urls.forEach(FileActions.open)
+                    return true
+                }
+                if char == "r" || event.keyCode == 36 || event.keyCode == 76 {
+                    FileActions.revealInFinder(urls)
+                    return true
+                }
+                if char == "c" {
+                    FileActions.copyFiles(urls)
+                    return true
+                }
+                if event.keyCode == 51 {
+                    onMoveToTrash(urls)
+                    return true
+                }
+            } else if flags == [.command, .shift], char == "c" {
+                FileActions.copyPaths(urls)
+                return true
+            } else if flags.isEmpty, event.keyCode == 36 || event.keyCode == 76 {
+                urls.forEach(FileActions.open)
+                return true
+            }
+            return false
+        }
+
+        func stop() {
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+                self.monitor = nil
+            }
         }
     }
 }

@@ -78,7 +78,6 @@ struct SearchHeader: View {
 
                     Button {
                         viewModel.options.caseSensitive.toggle()
-                        viewModel.scheduleSearch(delay: .zero)
                     } label: {
                         Text("Aa")
                             .font(.system(size: 13, weight: .bold))
@@ -195,13 +194,30 @@ struct SearchHeader: View {
                 "*.pdf briefing",
                 "in:/Users/me ext:pdf",
                 "content:\"Q4 budget\"",
-                "size:>100MB dm:today",
+                "tag:ProjectA",
+                "regex:^Report-[0-9]+$",
+                "size:>100MB dm:<7d",
                 "report OR summary !draft"
             ], id: \.self) { example in
-                Text(example)
-                    .font(.system(.callout, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    showSearchHelp = false
+                    viewModel.options.query = example
+                    focusedTarget = .query
+                    viewModel.scheduleSearch(delay: .zero)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(example)
+                            .font(.system(.callout, design: .monospaced))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "arrow.up.left")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(14)

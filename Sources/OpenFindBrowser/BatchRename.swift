@@ -33,7 +33,9 @@ enum BatchRenames {
                     spec.find.isEmpty
                     ? stem : stem.replacingOccurrences(of: spec.find, with: spec.text)
             case .add: name = stem + spec.text
-            case .number: name = spec.text + " " + String(spec.start + index)
+            case .number:
+                let prefix = spec.text.trimmingCharacters(in: .whitespaces)
+                name = prefix.isEmpty ? String(spec.start + index) : prefix + " " + String(spec.start + index)
             }
             guard !name.isEmpty, name != ".", name != "..", !name.contains("/"),
                 !name.contains("\0"), !name.contains(":")
