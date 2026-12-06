@@ -35,7 +35,7 @@ struct TerminalDeliveryTests {
 
     @Test func concurrentDeliveriesRejectTheSecondRequestOffMainThread() async throws {
         let probe = TerminalExecutionProbe()
-        let runner = TerminalCommandRunner(target: .ghostty,
+        let runner = TerminalCommandRunner(target: .iterm2,
             findApplication: { _ in URL(fileURLWithPath: "/Applications/Ghostty.app") },
             runScript: { _ in probe.run() },
             validateApplication: { _, _ in }
@@ -85,7 +85,7 @@ struct TerminalDeliveryTests {
         _ = NSApplication.shared
         let probe = TerminalBlockingProbe()
         let runner = TerminalCommandRunner(
-            target: .ghostty,
+            target: .iterm2,
             findApplication: { _ in URL(fileURLWithPath: "/Applications/Ghostty.app") },
             runScript: { _ in probe.run() },
             validateApplication: { _, _ in }
@@ -117,7 +117,7 @@ struct TerminalDeliveryTests {
     @Test func expiredAndCancelledQueuedCommandsNeverReachTheExecutor() async throws {
         let probe = TerminalBlockingProbe()
         let runner = TerminalCommandRunner(
-            target: .ghostty,
+            target: .iterm2,
             findApplication: { _ in URL(fileURLWithPath: "/Applications/Ghostty.app") },
             runScript: { _ in probe.run() },
             validateApplication: { _, _ in }

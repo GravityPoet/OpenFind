@@ -201,7 +201,7 @@ struct TerminalBridgeTests {
         // Use the least-contended direct target so this process-lifecycle
         // fixture cannot race the UI delivery suites, which share the global
         // per-target delivery lane while Swift Testing discovers suites.
-        TerminalCommandRunner(target: .iterm2,
+        TerminalCommandRunner(target: .terminal,
             findApplication: { _ in URL(fileURLWithPath: "/Applications/iTerm.app") },
             runBridge: { command, target, timeout in
                 let marker = command.text

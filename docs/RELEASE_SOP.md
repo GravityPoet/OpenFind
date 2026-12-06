@@ -79,10 +79,10 @@ Run every command from the repository root.
    NODES=250000 bash Scripts/benchmark_name_index.sh
    ```
 
-3. Build the exact customer artifacts. For the `v1.1.8` candidate, use:
+3. Build the exact customer artifacts. For the `v1.1.9` candidate, use:
 
    ```bash
-   ARCHS=arm64 APP_VERSION=1.1.8 BUILD_NUMBER=1001013 \
+   ARCHS=arm64 APP_VERSION=1.1.9 BUILD_NUMBER=1001014 \
      bash Scripts/build_customer_app.sh
    ```
 
@@ -131,11 +131,20 @@ Run every command from the repository root.
    ```bash
    git status --short --branch
    git add <intended-files>
-   git commit -m "release: prepare v1.1.4"
+   git commit -m "release: prepare v1.1.9"
    git push origin main
    RELEASE_SHA="$(git rev-parse HEAD)"
    gh run list --workflow ci.yml --commit "${RELEASE_SHA}" --limit 1
    gh run watch <run-id> --exit-status
+   ```
+
+   If the configured SSH remote fails with `Permission denied (publickey)` but
+   `gh auth status` is healthy, keep the remote URL unchanged and use a named
+   remote with a command-scoped HTTPS push URL and GitHub CLI credential helper:
+
+   ```bash
+   git -c remote.origin.pushurl=https://github.com/GravityPoet/OpenFind.git \
+     -c credential.helper='!gh auth git-credential' push origin main
    ```
 
 7. Re-run the tag and release collision checks, then create and push the
@@ -146,6 +155,14 @@ Run every command from the repository root.
    gh release view "${TAG}"
    git tag -a "${TAG}" -m "OpenFind ${TAG}"
    git push origin "${TAG}"
+   ```
+
+   For the same SSH transport failure, push the named tag through the scoped
+   HTTPS fallback without changing the saved remote:
+
+   ```bash
+   git -c remote.origin.pushurl=https://github.com/GravityPoet/OpenFind.git \
+     -c credential.helper='!gh auth git-credential' push origin "${TAG}"
    ```
 
    `.github/workflows/release.yml` owns the public GitHub Release, signed
@@ -341,4 +358,13 @@ cause, correction, and prevention.
 | 2026-11-29 | Generate the demo with a malformed one-frame intermediate clip | `ffmpeg` accepted the single-frame input and the release script produced a 28-second concat before its exact 60-second gate rejected it | Rebuilt all four intermediate clips with explicit `-loop 1 -t <duration>` and verified 360/600 frames before rerunning the release script | Validate each four-scene input's duration and frame count before composing the fixed 60-second presentation |
 | 2026-11-29 | Rebuild the customer DMG after introducing an arm64-only builder | `build_customer_app.sh` forwarded `ARCHS` to `build_app.sh` but not to `build_dmg.sh`, so a caller override could build the ZIP with one architecture while the DMG verifier used its default | Forward `ARCHS` explicitly into `build_dmg.sh` and rebuild/checksum both artifacts | Customer wrapper scripts must forward every architecture/version input to each dependent package stage |
 | 2026-11-29 | Locally generate the v1.1.8 appcast with Sparkle signing | The installed Keychain EdDSA key did not match the public key embedded in the customer app, so the local probe emitted `SUPublicEDKey ... does not match key EdDSA in the Keychain`; the generated unsigned structure still confirmed version, URL, and arm64 hardware metadata | Do not replace the configured release public key or read/rotate secrets locally; let the GitHub workflow sign with `SPARKLE_PRIVATE_ED_KEY`, then verify its signed appcast markers and checksum remotely | Local appcast probes without the release secret are structural evidence only; final Sparkle signature acceptance belongs to the workflow-owned key pair |
-| 2026-11-30 | Hosted CI reruns of `testSpringHoverDeduplicationAndLeaving` and `testFastIconGridScrollWithThumbnails` | The same source passed locally but hosted `macos-26` intermittently missed the second 20ms hover callback and measured thumbnail-scroll p95 `62–96ms`; all other tests passed | Made the hover test wait for the expected callback state with a bounded 500ms polling window, and increased the post-scroll Quick Look debounce from 90ms to 500ms so a fast fling performs less thumbnail work before settling, without changing the 50ms assertion; local focused and full suites passed | Use bounded state polling for asynchronous test contracts and conservative thumbnail cancellation/debounce on shared runners; rerun the focused test, full suite, exact-SHA CI, and package gates after this runtime change; never relax the performance threshold |
+| 2026-12-06 | Pre-release shell lint | `shellcheck Scripts/build_app.sh Scripts/build_customer_app.sh Scripts/build_dmg.sh Scripts/install_local_app.sh Scripts/test.sh Scripts/benchmark_index.sh Scripts/benchmark_content_index.sh Scripts/benchmark_name_index.sh` | Existing scripts report SC2054 for the intentional codesign array syntax, SC2097/SC2098 for environment assignments consumed by the child process, and SC2016 for a literal single-quoted Swift expression; no new shell syntax error was found | Kept the established release scripts unchanged; `bash -n`, `actionlint`, `git diff --check`, and plist/release-note checks passed | Continue running ShellCheck as a diagnostic, but distinguish known baseline warnings from new defects and do not alter stable release scripts without a targeted fix |
+| 2026-12-06 | `git fetch origin --prune --tags` / `git ls-remote --tags origin ...` during v1.1.9 preflight | Configured GitHub SSH transport returned `Permission denied (publickey)` while authenticated `gh` API access remained healthy | Verified remote state through GitHub API and retained the configured SSH remote; use the named-remote, command-scoped HTTPS `pushurl` plus `gh auth git-credential` fallback for branch/tag pushes | Probe SSH non-interactively, but never infer GitHub state from its failure; keep the saved remote unchanged and verify the exact remote SHA through API/`gh` before each external write |
+| 2026-12-06 | Commit v1.1.9 candidate with the release SOP failure ledger | The privacy pre-commit hook classified the public SSH endpoint string in the new ledger row as `content:bare-email` | Reworded the evidence row to omit the email-shaped endpoint while retaining the transport error and authenticated API fallback; no hook bypass was used | Avoid email-shaped public host syntax in public SOP diagnostics when the hook has a documented false-positive boundary; preserve the underlying error class without disabling privacy checks |
+| 2026-12-06 | Local v1.1.9 full `bash Scripts/test.sh` | First command hit the 120-second tool limit and exited 143. The longer second run made no further log progress after reporting a passing clipboard-layout assertion; the test child was still live and was terminated, exit 143. A live sample showed mostly idle SwiftUI/AppKit run-loop activity, not a failing assertion | Reaped the exact test process tree and confirmed both Trash receipts. The clipboard presentation suite passed separately; do not name it as the cause based on a buffered final line. The complete gate is still required | Give the full command a bounded budget; capture test events without flooding the PTY, distinguish a test failure from an interrupted test runner, and do not launch a replacement while the previous SwiftPM tree is alive |
+| 2026-12-06 | Hosted CI run `47687609879` on candidate `a95eef5` | The full 678-test run failed four terminal-delivery assertions with `TerminalCommandError.deliveryInProgress`; the newly added bridge timeout tests and legacy synchronous AppleScript tests shared global per-target lanes while Swift Testing scheduled suites concurrently | Isolated the terminal-delivery lifecycle fixtures on `.iterm2` and the bridge helper fixture on `.terminal`; focused `TerminalCommandRunnerTests`, `TerminalDeliveryTests`, and `TerminalBridgeTests` now pass locally | Keep tests that exercise global per-target delivery lanes on distinct targets or serialize their suites; require an exact-SHA hosted CI rerun before release promotion |
+| 2026-12-06 | v1.1.9 release quality gates | `bash Scripts/test.sh`, Drive Alive integration, visual regression, content benchmark, cold name-index benchmark, and persisted name-index benchmark | No command failure after terminal-lane test isolation; the full suite passed 678 tests/88 suites and all benchmark budgets passed | Keep SwiftPM gates serial, preserve the explicit benchmark inputs, and record exact metrics before building artifacts |
+| 2026-12-06 | First v1.1.9 local artifact verification wrapper | The verification heredoc contained an invisible zero-width character in `ditto`, producing `zsh:19: command not found: dit\\u200b\\u200bto` after checksum and ZIP integrity checks had already passed | Re-run the same verification with the canonical `/usr/bin/ditto` command and keep the artifact inputs unchanged | Use absolute system-tool paths in release verification wrappers and inspect the exact command text when a standard macOS tool is reported missing |
+| 2026-12-06 | `ARCHS=arm64 APP_VERSION=1.1.9 BUILD_NUMBER=1001014 bash Scripts/build_customer_app.sh` | Xcode emitted `DVTCoreDeviceCore ... Symbol not found` and `CoreSimulator is out of date` warnings while App Intents metadata was extracted; the customer build, package smoke, signature, ZIP, and DMG gates still completed successfully | Retained the host toolchain warning as environmental evidence; no simulator/CoreDevice operation is part of the macOS customer package gate | Keep these Xcode 27.2/macOS 27.3 host warnings visible, but require the actual package commands and artifact verification to pass; do not weaken signature or architecture gates to suppress them |
+| 2026-12-06 | Local v1.1.9 full test gate after terminal-lane isolation | Earlier bounded runs were interrupted at exit 143 before completing; the final unchanged full gate completed with `678 tests in 88 suites passed` in `44.162s` and emitted the expected Trash receipt | Treat the final run as the release-quality full-suite evidence; retain the earlier interrupted runs as observation failures only | Keep a bounded long timeout for the full suite and record the final test count, suite count, elapsed time, and cleanup receipt before packaging |
+| 2026-12-06 | Read-only v1.1.9 release-note URL extraction probe | A Python regex with an over-escaped `github\\.com` pattern reported zero URLs although the Markdown contained the expected links; this was a probe error, not evidence that links were absent | Re-ran extraction with a literal grep pattern and separately checked the three expected v1.1.9 customer URLs, all of which correctly returned HTTP 404 before publication | Test URL extraction against one known literal and distinguish parser output from tracked-document contents; validate final links from the tagged tree and customer HTTP status |
