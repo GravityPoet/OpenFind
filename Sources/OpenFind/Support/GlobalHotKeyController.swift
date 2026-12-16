@@ -35,7 +35,15 @@ final class GlobalHotKeyController {
     private(set) var shortcut: GlobalShortcut
     private(set) var trigger: Trigger
     var displayText: String { trigger == .doubleControl ? "⌃ ⌃" : shortcut.displayText }
-    private(set) var registrationState: RegistrationState = .disabled
+    private var bindingState: RegistrationState = .disabled
+    var registrationState: RegistrationState {
+        guard hasStarted, isEnabled else { return .disabled }
+        guard trigger == .shortcut else { return bindingState }
+        // Carbon retries happen in the registry, not in this controller.
+        // A logical conflict can also reject a bind before an entry exists.
+        let current = registry.state(for: Self.actionID)
+        return current == .disabled && bindingState == .conflict ? .conflict : map(current)
+    }
     private(set) var lastShortcutConflictMessage: String?
 
     init(
@@ -93,8 +101,7 @@ final class GlobalHotKeyController {
         trigger = .shortcut
         defaults.set(trigger.rawValue, forKey: Self.triggerKey)
         doubleTap.stop()
-        registrationState = map(state)
-        if !hasStarted { registrationState = .disabled }
+        bindingState = map(state)
         return true
     }
 
@@ -120,7 +127,7 @@ final class GlobalHotKeyController {
         hasStarted = false
         action = nil
         lastShortcutConflictMessage = nil
-        registrationState = .disabled
+        bindingState = .disabled
     }
 
     func reloadPreferences() {
@@ -136,15 +143,12 @@ final class GlobalHotKeyController {
 
     private func refreshRegistration() {
         doubleTap.stop()
-        guard hasStarted else {
-            registrationState = .disabled
-            return
-        }
+        guard hasStarted else { return }
         if trigger == .doubleControl {
             registry.unbind(id: Self.actionID)
-            guard isEnabled else { registrationState = .disabled; return }
-            guard accessibilityChecker() else { registrationState = .permissionRequired; return }
-            registrationState = doubleTap.start(action: { [weak self] in self?.action?() })
+            guard isEnabled else { bindingState = .disabled; return }
+            guard accessibilityChecker() else { bindingState = .permissionRequired; return }
+            bindingState = doubleTap.start(action: { [weak self] in self?.action?() })
                 ? .registered : .failed(OSStatus(eventInternalErr))
             return
         }
@@ -154,7 +158,7 @@ final class GlobalHotKeyController {
             enabled: isEnabled,
             action: action ?? {}
         )
-        registrationState = map(state)
+        bindingState = map(state)
     }
 
     private func map(_ state: GlobalHotKeyRegistry.State) -> RegistrationState {

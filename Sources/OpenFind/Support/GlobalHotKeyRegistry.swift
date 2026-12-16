@@ -97,7 +97,9 @@ final class GlobalHotKeyRegistry {
             // old closure here would leave the hot key firing into it forever.
             entries[id]?.action = action
             if enabled && isStarted {
-                entries[id]?.state = existing.hotKey == nil ? registerEntry(id: id) : .registered
+                // registerEntry reads and updates entries itself. Do not hold
+                // a mutable dictionary subscript across that call.
+                if existing.hotKey == nil { registerEntry(id: id) }
             } else if enabled, let installationStatus, installationStatus != noErr {
                 entries[id]?.state = .failed(installationStatus)
             } else {

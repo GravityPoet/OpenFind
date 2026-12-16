@@ -56,20 +56,26 @@ struct GlobalHotKeyRegistryTests {
         }
 
         let registry = GlobalHotKeyRegistry(retryDelay: .milliseconds(20))
-        _ = registry.bind(id: "recovering", shortcut: shortcut, enabled: true, action: {})
-        registry.start()
-        #expect(registry.state(for: "recovering") == .conflict)
+        let suite = "OpenFindTests.HotKeyRecovery.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let controller = GlobalHotKeyController(defaults: defaults, registry: registry)
+        defer { controller.stop(); registry.stop() }
+        try #require(controller.setShortcut(shortcut))
+        controller.start {}
+        #expect(registry.state(for: "toggleOpenFind") == .conflict)
+        #expect(controller.registrationState == .conflict)
 
         if let registeredBlocker = blocker {
             UnregisterEventHotKey(registeredBlocker)
             blocker = nil
         }
-        for _ in 0..<100 where registry.state(for: "recovering") != .registered {
+        for _ in 0..<100 where registry.state(for: "toggleOpenFind") != .registered {
             try await Task.sleep(for: .milliseconds(10))
         }
 
-        #expect(registry.state(for: "recovering") == .registered)
-        registry.stop()
+        #expect(registry.state(for: "toggleOpenFind") == .registered)
+        #expect(controller.registrationState == .registered)
     }
 
     @Test func globalHotKeyControllerSurfacesConflictFeedbackWithoutOverwritingActiveShortcut() throws {
