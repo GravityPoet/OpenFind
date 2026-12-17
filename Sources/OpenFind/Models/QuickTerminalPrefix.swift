@@ -16,4 +16,9 @@ enum QuickTerminalPrefix {
     static func load(from defaults: UserDefaults = .standard) -> String {
         normalized(defaults.string(forKey: persistenceKey) ?? "") ?? defaultValue
     }
+
+    static func matches(_ query: String, prefix: String) -> Bool {
+        let letter = normalized(prefix) ?? defaultValue
+        return query.hasPrefix(letter + " ") || query.hasPrefix(letter.uppercased() + " ")
+    }
 }

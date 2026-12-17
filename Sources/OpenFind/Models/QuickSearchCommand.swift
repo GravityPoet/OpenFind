@@ -45,8 +45,7 @@ struct QuickSearchCommand: Equatable, Sendable {
 
     static func parse(_ rawQuery: String, terminalPrefix: String = QuickTerminalPrefix.load()) -> Self {
         // Preserve command bytes until validation, including boundary newlines.
-        let prefix = QuickTerminalPrefix.normalized(terminalPrefix) ?? QuickTerminalPrefix.defaultValue
-        if rawQuery.hasPrefix(prefix + " ") || rawQuery.hasPrefix(prefix.uppercased() + " ") {
+        if QuickTerminalPrefix.matches(rawQuery, prefix: terminalPrefix) {
             return .init(mode: .terminal, term: String(rawQuery.dropFirst(2)))
         }
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)

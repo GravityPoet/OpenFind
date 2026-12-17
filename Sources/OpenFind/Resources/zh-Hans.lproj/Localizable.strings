@@ -661,7 +661,7 @@
 /* Keyboard Cleaning Lock */
 "Keyboard Cleaning Lock" = "键盘清洁锁定";
 "Keyboard Cleaning" = "键盘清洁";
-"Lock Keyboard" = "开始键盘清洁锁定";
+"Lock Keyboard" = "锁定键盘清洁模式";
 "Unlock Keyboard" = "解锁键盘";
 "Keyboard Lock" = "键盘清洁锁定";
 "Keyboard Lock Shortcut" = "清洁锁定快捷键";
@@ -946,6 +946,8 @@
 "Quick Search Web Hint" = "web：选择网页搜索引擎";
 "Quick Search Terminal Hint" = "%@：输入命令，回车后在新终端中运行";
 "Quick Search Terminal Entry" = "输入 %@ + 空格，在终端中运行命令";
+"Quick Search Terminal Paste Review" = "已粘贴 %ld 行。请核对命令和分隔符，按回车在同一终端运行。";
+"Quick Search Terminal Paste Unsupported" = "未粘贴。请在前缀后加空格，每行写一条完整命令。复杂脚本请直接在终端运行。";
 "Terminal Command Prefix" = "命令前缀字母";
 "Terminal Command Prefix Help" = "默认 g，可选择任一英文字母。在快速搜索中输入该字母和空格，再输入命令。";
 "Terminal Command Example Format" = "示例：%@ pwd（回车执行）";

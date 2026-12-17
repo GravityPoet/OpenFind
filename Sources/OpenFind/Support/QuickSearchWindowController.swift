@@ -70,7 +70,11 @@ final class QuickSearchWindowController: NSObject, NSWindowDelegate {
     private func focusSearch(atEnd: Bool = false) {
         guard let panel, panel.isVisible, let searchField else { return }
         panel.makeKey()
-        panel.makeFirstResponder(searchField)
+        // The deferred focus retry can arrive after a paste. Refocusing an
+        // active field reselects its contents and discards the undo stack.
+        if searchField.currentEditor() == nil || searchField.currentEditor() !== panel.firstResponder {
+            panel.makeFirstResponder(searchField)
+        }
         if atEnd, let editor = searchField.currentEditor() as? NSTextView {
             editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
         }
@@ -79,8 +83,8 @@ final class QuickSearchWindowController: NSObject, NSWindowDelegate {
     func beginTerminalCommand() {
         guard !viewModel.isSendingCommand else { return }
         viewModel.selectMode(.terminal)
+        panel?.contentView?.layoutSubtreeIfNeeded()
         focusSearch(atEnd: true)
-        DispatchQueue.main.async { [weak self] in self?.focusSearch(atEnd: true) }
     }
 
     private func makeView() -> QuickSearchView {
@@ -175,6 +179,7 @@ final class QuickSearchWindowController: NSObject, NSWindowDelegate {
     func open(_ result: QuickSearchItem) {
         guard launchTask == nil, viewModel.contactDetail == nil, viewModel.resultsAreCurrent,
               viewModel.results.contains(result) else { return }
+        let generation = viewModel.searchGeneration
         viewModel.errorMessage = nil
         launchTask = Task { [weak self] in
             guard let self else { return }
@@ -218,6 +223,9 @@ final class QuickSearchWindowController: NSObject, NSWindowDelegate {
                     close()
                     return
                 case .terminal(let commandText):
+                    // A paste rejection, edit or dismissal can invalidate a
+                    // queued Return before this task gets its first turn.
+                    guard generation == viewModel.searchGeneration, viewModel.resultsAreCurrent else { return }
                     viewModel.isSendingCommand = true
                     do {
                         guard let terminal = TerminalCommand(input: commandText) else {

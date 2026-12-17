@@ -243,14 +243,35 @@ For changes to this path, run:
 bash Scripts/test.sh --filter 'TerminalBridgeTests|BoundedProcessRunnerTests|TerminalDeliveryTests'
 ```
 
-This
-must prove forced termination, immediate next-request acceptance, cancellation,
+This must prove forced termination, immediate next-request acceptance, cancellation,
 crash/malformed replies, parent-death cleanup, and executable dispatch. Then
 verify the final `/Applications` app using Quick Search with a unique local
 receipt for each installed direct terminal. Test Automation consent through
 the installed app; shell-launched helpers are not proof of the app's TCC
 identity. Keep the production designated requirement and existing selections.
 Do not reset the user's TCC database for testing.
+
+For Quick Search input changes, also run:
+
+```bash
+bash Scripts/test.sh --filter 'QuickTerminalPasteTests|QuickTerminalPrefixTests|QuickSearchTests|TerminalCommandRunnerTests|LocalizationTests'
+```
+
+Open Quick Search with the configured shortcut. Type the terminal prefix and
+a space, then paste these two lines together, including the final newline:
+
+```sh
+printf 'first\n'
+printf 'second\n'
+```
+
+Expect a visible, editable `; ` between commands and a two-line review hint.
+Nothing should run on paste. Press Return once: both lines must print in order
+in the same terminal. Repeat with a selection replacement, undo and immediate
+Return; only the current edit may be delivered. Try pasting an unclosed quote
+across lines over an existing command: the paste must be declined and Return
+must not send the old command. Ordinary file searches keep AppKit's normal
+single-line paste behavior. The bridge must still reject raw line breaks.
 
 The release is complete only when all of these checks pass:
 

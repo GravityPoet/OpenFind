@@ -124,7 +124,7 @@ struct LocalizationTests {
                 #expect(strings["New Trigger"] == "新建触发器")
                 #expect(strings["Keyboard Cleaning Lock"] == "键盘清洁锁定")
                 #expect(strings["Keyboard Lock"] == "键盘清洁锁定")
-                #expect(strings["Lock Keyboard"] == "开始键盘清洁锁定")
+                #expect(strings["Lock Keyboard"] == "锁定键盘清洁模式")
             }
         }
 

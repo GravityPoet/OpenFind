@@ -29,7 +29,7 @@ final class QuickSearchViewModel {
     private let searchSource: @Sendable (QuickSearchCommand, Int, ApplicationSearchResult?) async -> QuickSearchSourceResponse
     private var fileLimit = 50
     private var searchTask: Task<Void, Never>?
-    private var searchGeneration = 0
+    private(set) var searchGeneration = 0
 
     init(
         searchApplications: @escaping @Sendable (String) async -> [ApplicationSearchResult] = { query in
@@ -62,10 +62,24 @@ final class QuickSearchViewModel {
     func scheduleSearch() {
         hasExplicitSelection = false
         contactDetail = nil
-        if QuickSearchCommand.parse(query).mode != .recent { recentApplication = nil }
         fileLimit = 50
         isLoadingMore = false
         startSearch()
+    }
+
+    func handleTerminalPaste(_ plan: QuickTerminalPaste) {
+        switch plan {
+        case .unsupported:
+            // Keeping the original editable text must not leave its previous
+            // result armed for an immediate Return after a rejected paste.
+            releaseTransientResults()
+            commandMode = QuickSearchCommand.parse(query).mode
+            errorMessage = L("Quick Search Terminal Paste Unsupported")
+        case .replace(_, let lines) where lines > 1:
+            sourceMessage = String(format: L("Quick Search Terminal Paste Review"), lines)
+        default:
+            break
+        }
     }
 
     func loadMoreFiles() {
@@ -79,9 +93,9 @@ final class QuickSearchViewModel {
         searchTask?.cancel()
         searchGeneration &+= 1
         let generation = searchGeneration
-        let query = query
         let command = QuickSearchCommand.parse(query)
         commandMode = command.mode
+        if command.mode != .recent { recentApplication = nil }
         retainedRowCount = min(results.count, 6)
         resultsAreCurrent = false
         hasMoreFiles = false
@@ -93,6 +107,26 @@ final class QuickSearchViewModel {
             retainedRowCount = 0
             selectedIndex = 0
             isSearching = false
+            return
+        }
+        // This row is entirely local. Publish it in the edit event so Return
+        // never races the debounce used by asynchronous search providers.
+        if command.mode == .terminal {
+            isSearching = false
+            if let terminal = TerminalCommand(input: command.term) {
+                let target = LD(TerminalCommandTarget.load().titleKey)
+                let encoded = terminal.text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+                let url = URL(string: "openfind-action:/terminal?command=\(encoded)")
+                    ?? URL(string: "openfind-action:/terminal")!
+                publish([.init(url: url,
+                               name: String(format: L("Run in Selected Terminal Format"), target, terminal.text),
+                               location: target, kind: .command, action: .terminal(terminal.text))])
+            } else {
+                publish([])
+                if !command.term.trimmingCharacters(in: .whitespaces).isEmpty {
+                    sourceMessage = L("Terminal Invalid Command")
+                }
+            }
             return
         }
         isSearching = true
@@ -132,24 +166,6 @@ final class QuickSearchViewModel {
             }
             if command.mode == .system {
                 self.publish(QuickSystemCommands.results(for: command.term, limit: self.fileLimit))
-                self.isSearching = false
-                return
-            }
-            if command.mode == .terminal {
-                if let terminal = TerminalCommand(input: command.term) {
-                    let encoded = terminal.text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
-                    let url = URL(string: "openfind-action:/terminal?command=\(encoded)")
-                        ?? URL(string: "openfind-action:/terminal")!
-                    self.publish([.init(url: url,
-                                       name: String(format: L("Run in Selected Terminal Format"),
-                                                    LD(TerminalCommandTarget.load().titleKey), terminal.text),
-                                       location: LD(TerminalCommandTarget.load().titleKey), kind: .command, action: .terminal(terminal.text))])
-                } else {
-                    self.publish([])
-                    if !command.term.trimmingCharacters(in: .whitespaces).isEmpty {
-                        self.sourceMessage = L("Terminal Invalid Command")
-                    }
-                }
                 self.isSearching = false
                 return
             }

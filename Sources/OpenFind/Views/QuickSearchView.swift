@@ -11,8 +11,8 @@ struct QuickSearchView: View {
     let onResize: (CGFloat) -> Void
     let onInputReady: (NSTextField) -> Void
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.colorScheme) private var colorScheme
+    // The controller installs a new root on each show, even for a cached panel.
+    private let presentationID = UUID()
     @AppStorage(QuickTerminalPrefix.persistenceKey)
     private var terminalPrefix = QuickTerminalPrefix.defaultValue
     @AppStorage(TerminalCommandTarget.persistenceKey)
@@ -41,6 +41,12 @@ struct QuickSearchView: View {
         .disabled(viewModel.isSendingCommand)
         .background { glassSurface }
         .clipShape(RoundedRectangle(cornerRadius: 24 * scale, style: .continuous))
+        .overlay {
+            QuickSearchRim(scale: scale)
+                .id(presentationID)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .onChange(of: viewModel.presentationHeight) { _, value in onResize(value * scale) }
         .onChange(of: terminalPrefix) { viewModel.scheduleSearch() }
         .onChange(of: terminalTarget) { viewModel.scheduleSearch() }
@@ -57,7 +63,8 @@ struct QuickSearchView: View {
                     .buttonStyle(.plain).help(L("Go Back"))
                     .accessibilityIdentifier("OpenFind.quickSearch.back")
             }
-            QuickSearchInput(text: $viewModel.query, scale: scale, onReady: onInputReady)
+            QuickSearchInput(text: $viewModel.query, scale: scale, onReady: onInputReady,
+                             onTerminalPaste: viewModel.handleTerminalPaste)
                 .frame(height: 34 * scale)
             if viewModel.isSearching || viewModel.isSendingCommand {
                 ProgressView().controlSize(.small).accessibilityLabel(L("Searching..."))
@@ -165,22 +172,10 @@ struct QuickSearchView: View {
     }
 
     @ViewBuilder private var glassSurface: some View {
-        let shape = RoundedRectangle(cornerRadius: 24 * scale, style: .continuous)
         if reduceTransparency {
-            shape.fill(Color(nsColor: .windowBackgroundColor))
+            Color(nsColor: .windowBackgroundColor)
         } else {
-            Color.clear
-                .openFindGlassRoundedRectangle(cornerRadius: 24 * scale)
-                .overlay {
-                    if contrast != .increased {
-                        LinearGradient(
-                            colors: [.white.opacity(colorScheme == .dark ? 0.03 : 0.10),
-                                     Color.accentColor.opacity(0.035), .clear],
-                            startPoint: .topLeading, endPoint: .bottomTrailing
-                        )
-                        .clipShape(shape).allowsHitTesting(false)
-                    }
-                }
+            Color.clear.openFindGlassRoundedRectangle(cornerRadius: 24 * scale)
         }
     }
 }

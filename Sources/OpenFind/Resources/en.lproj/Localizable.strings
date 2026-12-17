@@ -946,6 +946,8 @@
 "Quick Search Web Hint" = "web: choose a web search engine";
 "Quick Search Terminal Hint" = "%@: type a command, Return runs it in a new terminal";
 "Quick Search Terminal Entry" = "Type %@ + Space to run a command in a terminal";
+"Quick Search Terminal Paste Review" = "Pasted %ld lines. Check the commands and separators, then press Return to run in one terminal.";
+"Quick Search Terminal Paste Unsupported" = "Paste declined. Use a space after the prefix and one complete command per line. Run complex scripts directly in your terminal.";
 "Terminal Command Prefix" = "Command prefix letter";
 "Terminal Command Prefix Help" = "Defaults to g. Choose any English letter, then type it followed by a space and a command in Quick Search.";
 "Terminal Command Example Format" = "Example: %@ pwd (Return to run)";
