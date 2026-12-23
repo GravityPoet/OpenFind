@@ -220,6 +220,11 @@ for arch in $ARCHS; do
 done
 "$LSREGISTER" -f "$INSTALL_APP" >/dev/null 2>&1 || true
 /usr/bin/mdimport -i "$INSTALL_APP" >/dev/null 2>&1 || true
+# Keep the displaced bundle on disk until every check passes so a later
+# failure can still roll back, but remove its LaunchServices registration now.
+# Otherwise LS reports the rollback copy as a duplicate of the new app during
+# the final uniqueness check.
+unregister_app_bundle "$DISPLACED_APP"
 
 open "$INSTALL_APP"
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
