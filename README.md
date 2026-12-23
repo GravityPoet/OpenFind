@@ -145,7 +145,7 @@ OpenFind uses a dual-licensing model: free and open source under **[`AGPL-3.0-on
 | **OEM, White-Label & Private Extensions** | Not permitted under AGPL-only terms | **Available** by written agreement |
 | **IP & Contribution Cleanliness** | All external PRs require accepted CLA | Clean dual-license rights backed by CLA |
 
-**[Request a Commercial License](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)** (gravitypoet&#64;icloud.com · GitHub: [@GravityPoet](https://github.com/GravityPoet)) · Questions, workflows, or team evaluation? Join **[GitHub Discussions](https://github.com/GravityPoet/OpenFind/discussions)** — full policy in [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md).
+**[Request a Commercial License](mailto:Entropyhalo&#64;proton.me?subject=OpenFind%20Commercial%20License%20Inquiry)** (Entropyhalo&#64;proton.me · GitHub: [@GravityPoet](https://github.com/GravityPoet)) · Questions, workflows, or team evaluation? Join **[GitHub Discussions](https://github.com/GravityPoet/OpenFind/discussions)** — full policy in [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md).
 
 - *Legal boundaries*: Only a separate written agreement signed by the project owner grants commercial or trademark rights; do not send confidential materials before an NDA or agreement is in place. See [LICENSE](./LICENSE), [CONTRIBUTING.md](./CONTRIBUTING.md), [CONTRIBUTOR_LICENSE_AGREEMENT.md](./CONTRIBUTOR_LICENSE_AGREEMENT.md), and [TRADEMARKS.md](./TRADEMARKS.md).
 - *Privacy & platform boundaries*: Zero telemetry or cloud analytics. Bookmarks, contacts, clipboard history, encryption keys, and permissions remain strictly local and are excluded from configuration sync. Web search reaches your browser only when explicitly triggered, and Sparkle update checks can be disabled. Requires macOS 14+ on Apple silicon (`arm64`).
@@ -258,5 +258,5 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
   &nbsp;·&nbsp;
   <a href="https://github.com/GravityPoet/OpenFind/discussions">GitHub Discussions</a>
   &nbsp;·&nbsp;
-  <a href="mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry">Request a Commercial License</a>
+  <a href="mailto:Entropyhalo&#64;proton.me?subject=OpenFind%20Commercial%20License%20Inquiry">Request a Commercial License</a>
 </p>

@@ -145,7 +145,7 @@ OpenFind 采用开源与商业双许可模式：社区版基于 **[`AGPL-3.0-onl
 | **OEM / 白标 / 企业私有扩展** | 不在 AGPL 授权范围内 | **可单独协商书面授权** |
 | **知识产权清洁度** | 外部 PR 须签署 CLA 贡献者协议 | CLA 保障双许可权属清晰 |
 
-**[联系获取商业授权](mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry)**（gravitypoet&#64;icloud.com · GitHub：[@GravityPoet](https://github.com/GravityPoet)） · 使用交流、场景建议或团队评估欢迎前往 **[GitHub Discussions](https://github.com/GravityPoet/OpenFind/discussions)** ——完整说明见 [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)。
+**[联系获取商业授权](mailto:Entropyhalo&#64;proton.me?subject=OpenFind%20Commercial%20License%20Inquiry)**（Entropyhalo&#64;proton.me · GitHub：[@GravityPoet](https://github.com/GravityPoet)） · 使用交流、场景建议或团队评估欢迎前往 **[GitHub Discussions](https://github.com/GravityPoet/OpenFind/discussions)** ——完整说明见 [COMMERCIAL_LICENSE.md](./COMMERCIAL_LICENSE.md)。
 
 - *法律与授权边界*：仅项目所有者签署的独立书面协议构成商业或商标授权；在签署保密或商业协议前请勿发送机密材料。详见 [LICENSE](./LICENSE)、[CONTRIBUTING.md](./CONTRIBUTING.md)、[CONTRIBUTOR_LICENSE_AGREEMENT.md](./CONTRIBUTOR_LICENSE_AGREEMENT.md) 与 [TRADEMARKS.md](./TRADEMARKS.md)。
 - *隐私与兼容边界*：零遥测、零云端分析；书签、联系人、剪贴板历史、加密密钥与系统权限严格留在本地，不进入配置同步。网页搜索仅在你主动回车后交由浏览器打开，Sparkle 自动更新检查可随时关闭。仅支持运行 macOS 14+ 的 Apple 芯片（`arm64`）Mac。
@@ -258,5 +258,5 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
   &nbsp;·&nbsp;
   <a href="https://github.com/GravityPoet/OpenFind/discussions">GitHub Discussions</a>
   &nbsp;·&nbsp;
-  <a href="mailto:gravitypoet&#64;icloud.com?subject=OpenFind%20Commercial%20License%20Inquiry">商业授权咨询</a>
+  <a href="mailto:Entropyhalo&#64;proton.me?subject=OpenFind%20Commercial%20License%20Inquiry">商业授权咨询</a>
 </p>
