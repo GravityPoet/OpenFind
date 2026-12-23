@@ -339,6 +339,8 @@
 "Minutes Format" = "%lld minutes";
 "Custom Duration" = "Custom Duration…";
 "Custom Awake Duration" = "Custom Awake Duration";
+"Duration Value" = "Duration value";
+"Duration Unit" = "Duration unit";
 "Duration Minutes" = "Duration in minutes";
 "Enter a duration greater than zero and no longer than 24 hours." = "Enter a duration greater than zero and no longer than 24 hours.";
 "Until Date and Time" = "Until Date and Time…";
@@ -355,6 +357,7 @@
 "Screen Saver Exceptions" = "Screen-saver exceptions";
 "Enter comma-separated bundle identifiers, app names, or process names." = "Enter comma-separated bundle identifiers, app names, or process names.";
 "Minutes" = "minutes";
+"Hours" = "hours";
 "Cancel" = "Cancel";
 "Save" = "Save";
 "Trigger Invalid Criterion" = "One or more Trigger values are invalid.";

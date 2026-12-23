@@ -4,6 +4,32 @@ import UniformTypeIdentifiers
 
 @MainActor
 enum AwakeSessionPrompt {
+    enum DurationUnit: CaseIterable, Equatable {
+        case seconds
+        case minutes
+        case hours
+
+        var secondsPerUnit: TimeInterval {
+            switch self {
+            case .seconds: return 1
+            case .minutes: return 60
+            case .hours: return 60 * 60
+            }
+        }
+
+        var maximumValue: Double {
+            (24 * 60 * 60) / secondsPerUnit
+        }
+
+        var localizedTitle: String {
+            switch self {
+            case .seconds: return L("Seconds")
+            case .minutes: return L("Minutes")
+            case .hours: return L("Hours")
+            }
+        }
+    }
+
     static func customDuration() -> TimeInterval? {
         duration(
             message: L("Custom Awake Duration"),
@@ -18,33 +44,65 @@ enum AwakeSessionPrompt {
         )
     }
 
+    static func durationInSeconds(valueText: String, unit: DurationUnit) -> TimeInterval? {
+        guard let value = Double(valueText.trimmingCharacters(in: .whitespacesAndNewlines)),
+              value.isFinite,
+              value > 0,
+              value <= unit.maximumValue else {
+            return nil
+        }
+        return value * unit.secondsPerUnit
+    }
+
     private static func duration(message: String, confirmation: String) -> TimeInterval? {
         let valueField = NSTextField(string: "60")
         valueField.alignment = .right
-        valueField.frame.size.width = 90
-        valueField.setAccessibilityLabel(L("Duration Minutes"))
+        valueField.setAccessibilityLabel(L("Duration Value"))
 
-        let label = NSTextField(labelWithString: L("Minutes"))
-        let row = NSStackView(views: [valueField, label])
+        let unitPicker = NSPopUpButton(frame: .zero, pullsDown: false)
+        unitPicker.addItems(withTitles: DurationUnit.allCases.map(\.localizedTitle))
+        unitPicker.selectItem(at: DurationUnit.allCases.firstIndex(of: .minutes) ?? 0)
+        unitPicker.setAccessibilityLabel(L("Duration Unit"))
+
+        // NSStackView has a zero-sized frame until it is laid out. Passing it
+        // directly to NSAlert makes the text field collapse to its intrinsic
+        // width, which is the one-character field shown in the broken prompt.
+        // Give the accessory a real frame and pin the controls so the alert can
+        // measure it before the modal window is displayed.
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 220, height: 28))
+        accessory.translatesAutoresizingMaskIntoConstraints = false
+
+        let row = NSStackView(views: [valueField, unitPicker])
         row.orientation = .horizontal
         row.spacing = 8
         row.alignment = .centerY
+        row.translatesAutoresizingMaskIntoConstraints = false
+        accessory.addSubview(row)
+        NSLayoutConstraint.activate([
+            accessory.widthAnchor.constraint(equalToConstant: 220),
+            accessory.heightAnchor.constraint(equalToConstant: 28),
+            row.leadingAnchor.constraint(equalTo: accessory.leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: accessory.trailingAnchor),
+            row.topAnchor.constraint(equalTo: accessory.topAnchor),
+            row.bottomAnchor.constraint(equalTo: accessory.bottomAnchor),
+            valueField.widthAnchor.constraint(equalToConstant: 90),
+            unitPicker.widthAnchor.constraint(greaterThanOrEqualToConstant: 100),
+        ])
 
         let alert = NSAlert()
         alert.messageText = message
         alert.informativeText = L("Enter a duration greater than zero and no longer than 24 hours.")
-        alert.accessoryView = row
+        alert.accessoryView = accessory
         alert.addButton(withTitle: confirmation)
         alert.addButton(withTitle: L("Cancel"))
         alert.window.initialFirstResponder = valueField
-        guard alert.runModal() == .alertFirstButtonReturn,
-              let minutes = Double(valueField.stringValue),
-              minutes.isFinite,
-              minutes > 0,
-              minutes <= 24 * 60 else {
-            return nil
-        }
-        return minutes * 60
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        let selectedUnitIndex = unitPicker.indexOfSelectedItem
+        guard DurationUnit.allCases.indices.contains(selectedUnitIndex) else { return nil }
+        return durationInSeconds(
+            valueText: valueField.stringValue,
+            unit: DurationUnit.allCases[selectedUnitIndex]
+        )
     }
 
     static func endDate() -> Date? {

@@ -339,6 +339,8 @@
 "Minutes Format" = "%lld 分钟";
 "Custom Duration" = "自定义时长…";
 "Custom Awake Duration" = "自定义保持唤醒时长";
+"Duration Value" = "时长数值";
+"Duration Unit" = "时长单位";
 "Duration Minutes" = "时长（分钟）";
 "Enter a duration greater than zero and no longer than 24 hours." = "输入大于零且不超过 24 小时的时长。";
 "Until Date and Time" = "直到指定日期与时间…";
@@ -355,6 +357,7 @@
 "Screen Saver Exceptions" = "屏幕保护例外";
 "Enter comma-separated bundle identifiers, app names, or process names." = "输入以逗号分隔的 Bundle Identifier、应用名称或进程名称。";
 "Minutes" = "分钟";
+"Hours" = "小时";
 "Cancel" = "取消";
 "Save" = "保存";
 "Trigger Invalid Criterion" = "一个或多个触发器值无效。";
